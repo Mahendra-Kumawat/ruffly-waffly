@@ -23,7 +23,7 @@ export function NotFound() {
         <div className="relative mx-auto aspect-square w-full max-w-[420px]">
           <div className="round absolute inset-0 rounded-full bg-white/95" />
           <div className="round absolute inset-[9%] rounded-full border-2 border-card-2" />
-          <Photo name="fries" className="absolute right-[-6%] bottom-[2%] w-[38%] rotate-12" alt="" />
+          <Photo name="waffleBoard" className="absolute right-[-6%] bottom-[2%] w-[38%] rotate-12" alt="" />
           <span className="absolute inset-0 flex items-center justify-center text-[96px] font-bold text-card-2 select-none" aria-hidden>
             404
           </span>

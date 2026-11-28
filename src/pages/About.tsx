@@ -95,9 +95,9 @@ export function About() {
           </div>
         </div>
         <div className="relative aspect-square overflow-hidden rounded-[var(--radius-xl)] bg-lime">
-          <Photo name="pizzaBoard" className="absolute top-[4%] left-[2%] w-[74%]" />
-          <Photo name="burger" className="absolute right-[2%] bottom-[4%] w-[44%] drop-shadow-[var(--shadow-food)]" alt="" />
-          <Photo name="shake" className="absolute top-[4%] right-[6%] w-[22%]" alt="" />
+          <Photo name="waffleBoard" className="absolute top-[4%] left-[2%] w-[74%]" />
+          <Photo name="classicWaffle" className="absolute right-[2%] bottom-[4%] w-[44%] drop-shadow-[var(--shadow-food)]" alt="" />
+          <Photo name="caramelShake" className="absolute top-[4%] right-[6%] w-[22%]" alt="" />
         </div>
       </section>
 

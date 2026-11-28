@@ -40,7 +40,7 @@ const COLORS = [
   { name: 'Sun soft', token: 'sun-soft', hex: '#fde68a', use: 'Yellow promo, notices' },
   { name: 'Lime', token: 'lime', hex: '#c4e2a3', use: 'Category band' },
   { name: 'Lime soft', token: 'lime-soft', hex: '#e9f4dc', use: 'Selected rows, success' },
-  { name: 'Tomato', token: 'tomato', hex: '#ef5a2f', use: 'Burger promo fill, large type only' },
+  { name: 'Tomato', token: 'tomato', hex: '#ef5a2f', use: 'Waffle promo fill, large type only' },
   { name: 'Tomato ink', token: 'tomato-ink', hex: '#c03d17', use: 'Errors, small red text' },
   { name: 'Paper', token: 'paper', hex: '#ffffff', use: 'Page background' },
   { name: 'Card', token: 'card', hex: '#f4f4f1', use: 'Dish cards, image wells' },
@@ -69,7 +69,7 @@ const TYPE = [
   { label: 'Hero', spec: '96px / 700 / -0.03em', cls: 'text-[clamp(3.2rem,1.6rem+5.4vw,6rem)] leading-[1.02] font-bold tracking-[-0.03em]', sample: 'Delicious' },
   { label: 'Page title', spec: '64px / 700', cls: 'text-[clamp(2.4rem,1.4rem+3vw,4rem)] leading-[1.04] font-bold', sample: 'Menu & flavors' },
   { label: 'Section', spec: '42px / 600', cls: 'text-[clamp(1.9rem,1.2rem+1.8vw,2.6rem)] leading-[1.1] font-semibold', sample: 'Our top picks' },
-  { label: 'Promo', spec: '38px / 700', cls: 'text-[38px] leading-[1.05] font-bold', sample: 'Loaded beef burgers' },
+  { label: 'Promo', spec: '38px / 700', cls: 'text-[38px] leading-[1.05] font-bold', sample: 'Golden waffle stacks' },
   { label: 'Card title', spec: '18px / 600', cls: 'text-[18px] font-semibold', sample: 'Fresh Garden Salad' },
   { label: 'Body', spec: '16px / 400 / 1.7', cls: 'text-[16px] leading-relaxed', sample: 'We connect hungry people with food worth waiting for.' },
   { label: 'Small', spec: '14px / 400', cls: 'text-[14px] text-muted', sample: 'Healthy Bites' },
@@ -153,7 +153,7 @@ export function Styleguide() {
 
   return (
     <>
-      <PageHeader title="Style guide" body="The Forkfast design system, drawn with the real components. Hover, focus and pressed states are pinned with data-force.">
+      <PageHeader title="Style guide" body="The Waffly design system, drawn with the real components. Hover, focus and pressed states are pinned with data-force.">
         <nav aria-label="Style guide sections" className="mt-8 flex flex-wrap gap-2">
           {NAV.map((n) => (
             <a key={n} href={`#${n}`} className="round inline-flex h-10 items-center rounded-full border border-white/30 px-4 text-[14px] capitalize hover:bg-white hover:text-forest">
@@ -569,7 +569,7 @@ export function Styleguide() {
             <div className="flex flex-col gap-4">
               <FreeDeliveryMeter subtotal={18.5} />
               <FreeDeliveryMeter subtotal={34} />
-              <ToastPreview>Added Signature Smash Burger</ToastPreview>
+              <ToastPreview>Added Buttermilk Pancake Stack</ToastPreview>
               <Button variant="outline" size="sm" className="self-start" onClick={() => toast('This is a live toast.')}>
                 Show a toast
               </Button>

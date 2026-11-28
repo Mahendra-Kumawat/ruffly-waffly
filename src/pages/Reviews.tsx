@@ -12,7 +12,7 @@ import { postJson, useDocumentTitle } from '../lib/hooks'
 import { useStore } from '../lib/store'
 import { validateReview, type FieldErrors } from '../shared/validation'
 
-const KEY = 'forkfast-reviews'
+const KEY = 'waffly-reviews'
 
 function loadMine(): Review[] {
   try {

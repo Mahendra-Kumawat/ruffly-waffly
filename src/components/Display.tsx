@@ -13,18 +13,11 @@ export function Logo({ tone = 'light', className }: { tone?: 'light' | 'dark'; c
   return (
     <span className={cx('inline-flex items-center gap-2.5 font-semibold tracking-[-0.02em]', tone === 'light' ? 'text-white' : 'text-forest', className)}>
       <svg viewBox="0 0 40 40" className="size-9" aria-hidden>
-        <path d="M6 26c4 6 12 9 20 6" stroke="var(--color-sun)" strokeWidth="3.4" fill="none" strokeLinecap="round" />
-        <path d="M3 19c2 4 5 7 9 8.5" stroke="var(--color-sun)" strokeWidth="3.4" fill="none" strokeLinecap="round" opacity=".55" />
-        <path
-          d="M17 5v9a4 4 0 0 0 3 3.8V33a2 2 0 0 0 4 0V17.8A4 4 0 0 0 27 14V5M22 5v8M33 5c-2.2 0-3.6 4.4-3.6 10 0 2 1 3.6 2.6 4V33a2 2 0 0 0 4 0V5z"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <rect x="4" y="4" width="32" height="32" rx="10" fill="none" stroke="currentColor" strokeWidth="3" />
+        <path d="M14.5 5v30M25.5 5v30M5 14.5h30M5 25.5h30" stroke="var(--color-sun)" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="20" cy="20" r="3.2" fill="currentColor" />
       </svg>
-      <span className="text-[24px] leading-none">Forkfast</span>
+      <span className="text-[24px] leading-none">Waffly</span>
     </span>
   )
 }

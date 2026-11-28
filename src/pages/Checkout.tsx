@@ -12,7 +12,7 @@ import { describeOptions, useStore, type Order } from '../lib/store'
 import { money, quote, type Method, type Quote } from '../shared/pricing'
 import { SLOTS, TIPS, validateCard, validateOrder, type FieldErrors, type Payment } from '../shared/validation'
 
-const DETAILS_KEY = 'forkfast-details'
+const DETAILS_KEY = 'waffly-details'
 
 interface Details {
   name: string

@@ -77,7 +77,7 @@ function Hero() {
           </motion.figure>
           <motion.div initial={{ opacity: 0, scale: 0.9, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.1, ease }} className="relative w-full max-w-[380px]">
             <div className="absolute inset-x-[8%] top-[12%] bottom-[2%] rounded-[44%] bg-[radial-gradient(closest-side,rgb(247_195_46/0.28),transparent)]" aria-hidden />
-            <Photo name="burgerStack" eager className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
+            <Photo name="waffleStack" eager className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
           </motion.div>
           <Sparkle className="absolute bottom-[-6%] left-[-4%] size-10 motion-safe:animate-spin-slow lg:left-[-14%]" />
         </div>
@@ -86,8 +86,8 @@ function Hero() {
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease }} className="w-full max-w-[240px]">
             <BlobFrame className="aspect-[0.92]">
               <div className="relative size-full bg-[linear-gradient(160deg,#ffd659,#f7a72e)]">
-                <Photo name="hotdog" eager className="absolute top-[18%] left-[-14%] w-[128%] -rotate-[22deg]" alt="Hot dog with mustard" />
-                <Photo name="fries" eager className="absolute bottom-[2%] left-[34%] w-[48%] rotate-[8deg]" alt="" />
+                <Photo name="biscoffCone" eager className="absolute top-[18%] left-[-14%] w-[128%] -rotate-[12deg]" alt="Biscoff waffle cone" />
+                <Photo name="miniPancakes" eager className="absolute bottom-[2%] left-[38%] w-[46%] rotate-[8deg]" alt="" />
               </div>
             </BlobFrame>
           </motion.div>
@@ -157,7 +157,7 @@ function TopPicks() {
   )
 }
 
-// Desktop positions for the floating category tiles around the pizza board.
+// Desktop positions for the floating category tiles around the waffle board.
 const TILE_SPOTS = [
   'lg:left-[8%] lg:top-[30%]',
   'lg:left-[27%] lg:top-[4%]',
@@ -174,7 +174,7 @@ function Categories() {
         <SectionHeading align="split" title={<span id="cats">{CATEGORY_BAND.title}</span>} body={CATEGORY_BAND.body} />
         <div className="relative mt-10 lg:mt-6 lg:h-[560px]">
           <div className="pointer-events-none relative mx-auto hidden aspect-[6/5] w-[min(100%,620px)] lg:absolute lg:top-[2%] lg:right-[4%] lg:block" aria-hidden>
-            <Photo name="pizzaBoard" className="absolute inset-0 size-full drop-shadow-[0_30px_40px_rgb(0_0_0/0.3)]" alt="" />
+            <Photo name="waffleBoard" className="absolute inset-0 size-full drop-shadow-[0_30px_40px_rgb(0_0_0/0.3)]" alt="" />
           </div>
           <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-4 lg:static lg:mx-0 lg:block lg:overflow-visible lg:p-0">
             {CATEGORIES.slice(0, 6).map((c, i) => (

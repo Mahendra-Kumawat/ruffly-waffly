@@ -251,14 +251,14 @@ export function PromoFresh({ className }: { className?: string }) {
         </div>
       </div>
       <UpTo value={p.upTo} tone="maroon" className="absolute top-[34%] left-[46%] z-10" />
-      <Photo name="chickenBowl" className="absolute -right-6 bottom-2 w-[48%] max-w-[260px] drop-shadow-[var(--shadow-food)]" />
-      <Photo name="salad" className="absolute -top-6 right-[2%] w-[30%] max-w-[170px] rotate-12" />
+      <Photo name="miniPancakes" className="absolute -right-6 bottom-2 w-[48%] max-w-[260px] drop-shadow-[var(--shadow-food)]" />
+      <Photo name="strawberryWaffle" className="absolute -top-6 right-[2%] w-[30%] max-w-[170px] rotate-12" />
     </article>
   )
 }
 
 export function PromoPizza({ className }: { className?: string }) {
-  const p = PROMOS.pizza
+  const p = PROMOS.pancakes
   return (
     <article className={cx('on-dark relative isolate flex min-h-[270px] overflow-hidden rounded-[var(--radius-lg)] bg-forest p-7 text-white', className)}>
       <svg className="absolute bottom-0 left-0 -z-10 h-[46%] w-[70%]" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden>
@@ -274,17 +274,17 @@ export function PromoPizza({ className }: { className?: string }) {
       <span className="round absolute top-[42%] left-[44%] z-10 flex size-[118px] items-center justify-center rounded-full bg-sun text-ink shadow-[var(--shadow-card)]">
         <UpTo value={p.upTo} />
       </span>
-      <Photo name="pizzaPepperoni" className="absolute -right-[12%] -bottom-[18%] w-[62%] max-w-[330px] drop-shadow-[var(--shadow-food)]" />
+      <Photo name="pancakeStack" className="absolute -right-[12%] -bottom-[18%] w-[62%] max-w-[330px] drop-shadow-[var(--shadow-food)]" />
     </article>
   )
 }
 
 export function PromoBurger({ className }: { className?: string }) {
-  const p = PROMOS.burger
+  const p = PROMOS.waffles
   return (
     <article className={cx('on-dark relative isolate flex min-h-[580px] flex-col overflow-hidden rounded-[var(--radius-lg)] bg-tomato p-7 text-white', className)}>
       <div className="pointer-events-none absolute inset-0 -z-10 flex flex-col justify-center gap-2 overflow-hidden text-[120px] leading-[0.9] font-bold text-white/[0.07] select-none" aria-hidden>
-        {['Burger', 'Burger', 'Burger', 'Burger', 'Burger'].map((w, i) => (
+        {['Waffle', 'Waffle', 'Waffle', 'Waffle', 'Waffle'].map((w, i) => (
           <span key={i} className={cx('whitespace-nowrap', i % 2 === 1 && 'pl-24')}>
             {w} {w}
           </span>
@@ -292,7 +292,7 @@ export function PromoBurger({ className }: { className?: string }) {
       </div>
       <h3 className="max-w-[300px] text-[38px] leading-[1.05] font-bold">{p.title}</h3>
       <div className="relative my-4 flex flex-1 items-center justify-center">
-        <Photo name="burger" className="w-[78%] max-w-[360px] -rotate-6 drop-shadow-[var(--shadow-food)] motion-safe:animate-float" />
+        <Photo name="waffleStack" className="w-[78%] max-w-[360px] -rotate-6 drop-shadow-[var(--shadow-food)] motion-safe:animate-float" />
         <span className="absolute top-[12%] right-0 flex size-[124px] items-center justify-center text-tomato-ink">
           <svg viewBox="0 0 100 100" className="absolute inset-0 size-full motion-safe:animate-spin-slow" aria-hidden>
             <path

@@ -41,7 +41,7 @@ export interface Order {
   review?: boolean
 }
 
-const KEYS = { cart: 'forkfast-cart', saved: 'forkfast-saved', orders: 'forkfast-orders' }
+const KEYS = { cart: 'waffly-cart', saved: 'waffly-saved', orders: 'waffly-orders' }
 
 function load<T>(key: string, fallback: T): T {
   try {

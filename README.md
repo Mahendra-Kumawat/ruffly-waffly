@@ -1,9 +1,9 @@
-# Food ordering
+# Waffly
 
-Forkfast: a fast-food ordering site. The home page opens on a deep green hero
-with a floating burger, then promo cards, top picks, a category board, flash
-deals with live countdowns, how it works and reviews. Behind it is a working
-ordering flow:
+Waffly: a waffle and pancake ordering site. The home page opens on a deep green
+hero with a floating waffle stack, then promo cards, top picks, a category
+board, flash deals with live countdowns, how it works and reviews. Behind it is
+a working ordering flow:
 
 - **Menu** (`/menu`): search, category and dietary filters, saved dishes and
   sorting. Filters live in the URL, so a reload or a shared link keeps them.
@@ -36,14 +36,16 @@ bun run typecheck
 - **`src/data.ts` holds every string, price and dish.** Start there.
   - `SITE`: name, contact details, hours, delivery fee, free-delivery
     threshold, service fee and tax rates.
-  - `CATEGORIES` and `MENU`: the dishes, with sizes and extras.
+  - `CATEGORIES` and `MENU`: the seven categories and twenty-one waffle, pancake
+    and drink dishes, with stack sizes and toppings. The seven `MH…` dishes are
+    the Mini Pancakes line, led by the MH Royal Pancake signature.
   - `FLASH_DEALS`: percent off per dish. Deal prices apply everywhere the dish
     appears, and each timer restarts on its cycle so the demo always has one running.
   - `PROMO_CODES`: `FIRSTBITE` (20% off over $15), `FREESHIP` (free delivery
     over $20) and `FEAST10` ($10 off over $50).
   - `HERO`, `PROMOS`, `TOP_PICKS`, `STEPS`, `STATS`, `REVIEWS`, `ABOUT`, `NAV`, `FOOTER`.
 - **Photos all go through one constant, `PHOTOS`, in `src/data.ts`.** The
-  placeholders are generated studio cut-outs (transparent WebP) in
+  waffle and pancake shots are studio cut-outs (transparent WebP, 1024px) in
   `public/images/photos/`; the customer avatars are SVG in
   `public/images/people/` (`AVATARS`). To use your own photography, point each
   entry's `src` at a file in `public/images/` or a URL and update its `alt`.

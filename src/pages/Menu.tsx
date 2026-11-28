@@ -107,7 +107,7 @@ export function MenuPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search burgers, pizza, salad..."
+              placeholder="Search waffles, pancakes, cones..."
               className="round h-14 w-full rounded-full bg-white pr-5 pl-13 text-[16px] text-ink placeholder:text-muted focus:outline-3 focus:outline-sun"
             />
           </div>
