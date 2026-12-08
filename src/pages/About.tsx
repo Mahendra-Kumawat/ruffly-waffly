@@ -1,4 +1,4 @@
-import { Clock, Flame, HeartHandshake, Leaf, Mail, MapPin, Phone } from 'lucide-react'
+import { Clock, Flame, HeartHandshake, Leaf, MapPin } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { Button } from '../components/Button'
@@ -37,7 +37,7 @@ export function ContactForm() {
     return (
       <div className="flex flex-col items-start gap-4">
         <FormMessage tone="success">
-          Thanks, we have your message (reference {state.reference}). We reply within a working day.
+          Thank you for getting in touch. Your message reference is {state.reference}.
         </FormMessage>
         <Button variant="outline" onClick={() => setState({})}>
           Send another message
@@ -70,7 +70,7 @@ export function ContactForm() {
         </div>
       )}
       <div className="sm:col-span-2">
-        <Button type="submit" variant="leaf" size="lg" loading={state.loading}>
+        <Button type="submit" variant="rose" size="lg" loading={state.loading}>
           Send message
         </Button>
       </div>
@@ -94,7 +94,7 @@ export function About() {
             ))}
           </div>
         </div>
-        <div className="relative aspect-square overflow-hidden rounded-[var(--radius-xl)] bg-lime">
+        <div className="relative aspect-square overflow-hidden rounded-[var(--radius-xl)] bg-blush">
           <Photo name="waffleBoard" className="absolute top-[4%] left-[2%] w-[74%]" />
           <Photo name="classicWaffle" className="absolute right-[2%] bottom-[4%] w-[44%] drop-shadow-[var(--shadow-food)]" alt="" />
           <Photo name="caramelShake" className="absolute top-[4%] right-[6%] w-[22%]" alt="" />
@@ -109,7 +109,7 @@ export function About() {
               const Icon = VALUE_ICONS[i]
               return (
                 <Reveal key={v.title} delay={i * 0.06} className="flex flex-col gap-3 rounded-[var(--radius-md)] bg-white p-6 shadow-[var(--shadow-card)]">
-                  <span className="round flex size-12 items-center justify-center rounded-full bg-forest text-sun">
+                  <span className="round flex size-12 items-center justify-center rounded-full bg-berry text-candy">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <h3 className="text-[19px] font-semibold">{v.title}</h3>
@@ -123,26 +123,17 @@ export function About() {
 
       <section id="contact" className="container-page grid scroll-mt-24 gap-12 py-16 lg:grid-cols-[1fr_1.4fr] lg:py-24" aria-labelledby="contact-h">
         <div className="flex flex-col gap-6">
-          <SectionHeading title={<span id="contact-h">Get in touch</span>} body="Questions about an order, catering for the office or a partnership idea. A real person reads every message." />
+          <SectionHeading
+            title={<span id="contact-h">Get in touch</span>}
+            body="Questions about our menu, ingredients, visiting us or working together? Send us a message and we will be happy to help."
+          />
           <ul className="flex flex-col gap-4 text-[15px]">
             <li className="flex items-center gap-3">
-              <MapPin className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
+              <MapPin className="mt-0.5 size-5 shrink-0 text-rose" aria-hidden />
               {SITE.address}
             </li>
             <li className="flex items-center gap-3">
-              <Phone className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
-              <a href={SITE.phoneHref} className="inline-flex min-h-10 items-center hover:underline">
-                {SITE.phone}
-              </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <Mail className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
-              <a href={`mailto:${SITE.email}`} className="inline-flex min-h-10 items-center hover:underline">
-                {SITE.email}
-              </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <Clock className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
+              <Clock className="mt-0.5 size-5 shrink-0 text-rose" aria-hidden />
               <dl className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1">
                 {SITE.hours.map((h) => (
                   <div key={h.days} className="contents">

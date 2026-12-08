@@ -4,20 +4,20 @@ import { Link, type LinkProps } from 'react-router'
 
 import { cx } from '../lib/hooks'
 
-export type ButtonVariant = 'sun' | 'leaf' | 'white' | 'outline' | 'outline-light' | 'ghost'
+export type ButtonVariant = 'candy' | 'rose' | 'white' | 'outline' | 'outline-light' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-export const BUTTON_VARIANTS: ButtonVariant[] = ['sun', 'leaf', 'white', 'outline', 'outline-light', 'ghost']
+export const BUTTON_VARIANTS: ButtonVariant[] = ['candy', 'rose', 'white', 'outline', 'outline-light', 'ghost']
 
 const base =
   'round relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:translate-y-px prs:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45'
 
 const variants: Record<ButtonVariant, string> = {
-  sun: 'bg-sun text-ink hov:bg-sun-2 hov:shadow-[0_10px_24px_-10px_rgb(247_195_46/0.9)] prs:bg-[#e9b41f]',
-  leaf: 'bg-leaf text-white hov:bg-leaf-2 prs:bg-forest-2',
+  candy: 'bg-candy text-ink hov:bg-candy-2 hov:shadow-[0_10px_24px_-10px_rgb(255_179_217/0.95)] prs:bg-[#ff99cc]',
+  rose: 'bg-rose text-white hov:bg-rose-2 prs:bg-berry-2',
   white: 'bg-white text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.35)] hov:bg-card prs:bg-card-2',
-  outline: 'border-[1.5px] border-leaf text-leaf hov:bg-leaf hov:text-white prs:bg-forest-2 prs:text-white',
-  'outline-light': 'on-dark border-[1.5px] border-white/85 text-white hov:bg-white hov:text-forest prs:bg-white/85 prs:text-forest',
+  outline: 'border-[1.5px] border-rose text-rose hov:bg-rose hov:text-white prs:bg-berry-2 prs:text-white',
+  'outline-light': 'on-dark border-[1.5px] border-white/85 text-white hov:bg-white hov:text-berry prs:bg-white/85 prs:text-berry',
   ghost: 'text-ink hov:bg-card prs:bg-card-2',
 }
 
@@ -27,14 +27,14 @@ const sizes: Record<ButtonSize, string> = {
   lg: 'h-14 px-8 text-[17px]',
 }
 
-export function buttonClass(variant: ButtonVariant = 'sun', size: ButtonSize = 'md', className?: string) {
+export function buttonClass(variant: ButtonVariant = 'candy', size: ButtonSize = 'md', className?: string) {
   return cx(base, variants[variant], sizes[size], className)
 }
 
 type Common = { variant?: ButtonVariant; size?: ButtonSize; icon?: ReactNode; iconRight?: ReactNode; force?: string }
 
 export function Button({
-  variant = 'sun',
+  variant = 'candy',
   size = 'md',
   loading = false,
   icon,
@@ -62,7 +62,7 @@ export function Button({
   )
 }
 
-export function ButtonLink({ variant = 'sun', size = 'md', icon, iconRight, force, className, children, ...rest }: Common & LinkProps) {
+export function ButtonLink({ variant = 'candy', size = 'md', icon, iconRight, force, className, children, ...rest }: Common & LinkProps) {
   return (
     <Link data-force={force} className={buttonClass(variant, size, className)} {...rest}>
       {icon}
@@ -72,22 +72,22 @@ export function ButtonLink({ variant = 'sun', size = 'md', icon, iconRight, forc
   )
 }
 
-export type IconTone = 'leaf' | 'sun' | 'white' | 'card' | 'outline-light' | 'ghost'
-export const ICON_TONES: IconTone[] = ['leaf', 'sun', 'white', 'card', 'outline-light', 'ghost']
+export type IconTone = 'rose' | 'candy' | 'white' | 'card' | 'outline-light' | 'ghost'
+export const ICON_TONES: IconTone[] = ['rose', 'candy', 'white', 'card', 'outline-light', 'ghost']
 
 const tones: Record<IconTone, string> = {
-  leaf: 'bg-leaf text-white hov:bg-leaf-2 prs:bg-forest-2',
-  sun: 'bg-sun text-ink hov:bg-sun-2',
+  rose: 'bg-rose text-white hov:bg-rose-2 prs:bg-berry-2',
+  candy: 'bg-candy text-ink hov:bg-candy-2',
   white: 'bg-white text-ink shadow-[0_4px_14px_-6px_rgb(0_0_0/0.3)] hov:bg-card',
   card: 'bg-card text-ink hov:bg-card-2',
-  'outline-light': 'on-dark border-[1.5px] border-white/70 text-white hov:bg-white hov:text-forest',
+  'outline-light': 'on-dark border-[1.5px] border-white/70 text-white hov:bg-white hov:text-berry',
   ghost: 'text-current hov:bg-current/10',
 }
 
 /** Round icon-only button. Always pass an aria-label. */
 export function IconButton({
   className,
-  tone = 'leaf',
+  tone = 'rose',
   size = 'md',
   pressed,
   force,

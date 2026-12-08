@@ -1,26 +1,16 @@
-# Waffly
+# TheSweetStory
 
-Waffly: a waffle and pancake ordering site. The home page opens on a deep green
-hero with a floating waffle stack, then promo cards, top picks, a category
-board, flash deals with live countdowns, how it works and reviews. Behind it is
-a working ordering flow:
+TheSweetStory is a dessert site for waffles, pancakes, cheesecakes and brownies,
+with a home page, menu, dish details, reviews, about and location pages:
 
 - **Menu** (`/menu`): search, category and dietary filters, saved dishes and
   sorting. Filters live in the URL, so a reload or a shared link keeps them.
 - **Dish pages** (`/menu/:slug`): sizes, extras, kitchen notes and quantity,
   with the price updating as you build the dish.
-- **Cart drawer**: quantities, removal and a free-delivery meter. The cart is
-  kept in the browser (`localStorage`).
-- **Checkout** (`/checkout`): delivery or pickup, details, address, time,
-  payment, rider tip and promo codes. The Worker validates and prices the
-  order; the demo takes no payment and never sends card details.
-- **Order tracking** (`/orders/:reference`): the order moves through placed,
-  preparing, packed, on the way and delivered over about three minutes, with
-  an illustrated route map. **My orders** (`/orders`) lists past orders with
-  one-tap reorder.
-- **Offers** (`/offers`), **Reviews** (`/reviews`, with a review form),
-  **About** (`/about`, with a contact form), a 404 page and a live style guide
-  at [`/styleguide`](http://localhost:5308/styleguide), also linked in the footer.
+- **Reviews** (`/reviews`, with a review form) and **About** (`/about`, with
+  a contact form).
+- **Location** (`/location`): directions to Sector 52, Noida, and daily opening
+  hours from 5:00 PM to 11:00 PM. Unknown routes show a 404 page.
 
 ## Run it
 

@@ -1,10 +1,10 @@
-import { MessageSquareText, Star } from 'lucide-react'
+import { ArrowDown, MessageSquareText, Star } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { Button } from '../components/Button'
 import { ReviewCard } from '../components/Cards'
-import { Chip, EmptyState, StarInput, Stars } from '../components/Display'
+import { Chip, EmptyState, Photo, StarInput, Stars } from '../components/Display'
 import { Field, FormMessage, Input, Select, Textarea } from '../components/Form'
 import { PageHeader } from '../components/Layout'
 import { MENU, REVIEWS, type Review } from '../data'
@@ -13,6 +13,14 @@ import { useStore } from '../lib/store'
 import { validateReview, type FieldErrors } from '../shared/validation'
 
 const KEY = 'waffly-reviews'
+const REVIEW_PROMPTS = ['Taste', 'Texture', 'Portion', 'Presentation'] as const
+const REVIEW_LIMIT = 600
+
+const canAddPrompt = (body: string, prompt: string) => {
+  const starter = `${prompt}: `
+  const trimmedBody = body.trimEnd()
+  return !body.split('\n').some((line) => line.startsWith(starter)) && trimmedBody.length + (trimmedBody ? 1 : 0) + starter.length <= REVIEW_LIMIT
+}
 
 function loadMine(): Review[] {
   try {
@@ -36,6 +44,29 @@ export function ReviewsPage() {
   const average = all.reduce((n, r) => n + r.rating, 0) / all.length
   const counts = [5, 4, 3, 2, 1].map((s) => ({ s, n: all.filter((r) => r.rating === s).length }))
   const shown = filter ? all.filter((r) => r.rating === filter) : all
+  const selectedDish = MENU.find((dish) => dish.slug === form.dish)
+
+  const clearError = (field: string) => {
+    setErrors((current) => {
+      if (!current[field]) return current
+      const next = { ...current }
+      delete next[field]
+      return next
+    })
+    setState((current) => (current.error || current.done ? {} : current))
+  }
+
+  const addPrompt = (prompt: string) => {
+    if (!canAddPrompt(form.body, prompt)) return
+    const starter = `${prompt}: `
+    setForm((current) => {
+      if (!canAddPrompt(current.body, prompt)) return current
+      const body = current.body.trimEnd()
+      const addition = `${body ? '\n' : ''}${starter}`
+      return { ...current, body: `${body}${addition}` }
+    })
+    clearError('body')
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -65,14 +96,20 @@ export function ReviewsPage() {
 
   return (
     <>
-      <PageHeader title="Reviews" body="Every review here comes from an order. Here is what people think of the food, the riders and the wait.">
+      <PageHeader title="Reviews" body="Tried one of our waffles, mini pancakes, shakes, or coffees? Share what you loved and help someone find their next favourite.">
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <span className="text-[56px] leading-none font-bold">{average.toFixed(1)}</span>
           <span className="flex flex-col gap-1">
             <Stars value={Math.round(average * 10) / 10} showValue={false} size={20} />
-            <span className="text-[14px] text-on-forest-muted">from {all.length} reviews on this page</span>
+            <span className="text-[14px] text-on-berry-muted">from {all.length} customer reviews</span>
           </span>
         </div>
+        <a
+          href="#write"
+          className="round mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-candy px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-candy-2"
+        >
+          Share your experience <ArrowDown className="size-4" aria-hidden />
+        </a>
       </PageHeader>
 
       <div className="container-page grid gap-12 py-14 lg:grid-cols-[1fr_1.7fr] lg:py-16">
@@ -85,10 +122,10 @@ export function ReviewsPage() {
               {counts.map(({ s, n }) => (
                 <li key={s} className="flex items-center gap-3 text-[14px]">
                   <span className="flex w-8 items-center gap-1 tabular-nums">
-                    {s} <Star className="size-3.5 text-sun" fill="currentColor" strokeWidth={0} aria-hidden />
+                    {s} <Star className="size-3.5 text-candy" fill="currentColor" strokeWidth={0} aria-hidden />
                   </span>
                   <span className="h-2 flex-1 overflow-hidden rounded-full bg-white" aria-hidden>
-                    <span className="block h-full rounded-full bg-sun" style={{ width: `${(n / all.length) * 100}%` }} />
+                    <span className="block h-full rounded-full bg-candy transition-[width] duration-500" style={{ width: `${all.length ? (n / all.length) * 100 : 0}%` }} />
                   </span>
                   <span className="w-6 text-right text-muted tabular-nums">{n}</span>
                   <span className="sr-only">
@@ -99,22 +136,57 @@ export function ReviewsPage() {
             </ul>
           </section>
 
-          <section id="write" aria-labelledby="write-h" className="scroll-mt-28 rounded-[var(--radius-lg)] border p-6">
-            <h2 id="write-h" className="mb-5 text-[18px] font-semibold">
-              Write a review
-            </h2>
+          <section id="write" aria-labelledby="write-h" className="scroll-mt-28 rounded-[var(--radius-lg)] border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+            <div className="mb-5 flex items-start gap-3">
+              <span className="round flex size-11 shrink-0 items-center justify-center rounded-full bg-blush-soft text-berry">
+                <MessageSquareText className="size-5" aria-hidden />
+              </span>
+              <div>
+                <h2 id="write-h" className="text-[18px] font-semibold">
+                  Tell us what you think
+                </h2>
+                <p className="mt-1 text-[14px] leading-relaxed text-muted">Your honest feedback helps everyone find their next favourite.</p>
+              </div>
+            </div>
             {state.done && (
               <div className="mb-5">
-                <FormMessage tone="success">Thanks! Your review is live below.</FormMessage>
+                <FormMessage tone="success">Thank you for sharing. Your review has been added to the list.</FormMessage>
               </div>
             )}
             <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-              <StarInput value={form.rating} onChange={(rating) => setForm((f) => ({ ...f, rating }))} error={errors.rating} />
-              <Field label="Your name" error={errors.name}>
-                <Input autoComplete="given-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+              <StarInput
+                value={form.rating}
+                onChange={(rating) => {
+                  setForm((current) => ({ ...current, rating }))
+                  clearError('rating')
+                }}
+                error={errors.rating}
+                disabled={state.loading}
+              />
+              <Field label="Your name" error={errors.name} hint="This name will appear with your review.">
+                <Input
+                  autoComplete="name"
+                  value={form.name}
+                  minLength={2}
+                  maxLength={60}
+                  required
+                  onChange={(e) => {
+                    setForm((current) => ({ ...current, name: e.target.value }))
+                    clearError('name')
+                  }}
+                  disabled={state.loading}
+                />
               </Field>
-              <Field label="What did you order?" error={errors.dish}>
-                <Select value={form.dish} onChange={(e) => setForm((f) => ({ ...f, dish: e.target.value }))}>
+              <Field label="Which treat did you try?" error={errors.dish}>
+                <Select
+                  value={form.dish}
+                  required
+                  onChange={(e) => {
+                    setForm((current) => ({ ...current, dish: e.target.value }))
+                    clearError('dish')
+                  }}
+                  disabled={state.loading}
+                >
                   <option value="">Choose a dish</option>
                   {MENU.map((d) => (
                     <option key={d.slug} value={d.slug}>
@@ -123,12 +195,47 @@ export function ReviewsPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Your review" error={errors.body} hint={`${form.body.trim().length} / 600`}>
-                <Textarea value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} />
+              {selectedDish && (
+                <div className="flex items-center gap-3 rounded-[var(--radius-sm)] bg-card p-3">
+                  <Photo name={selectedDish.photo} className="size-14 shrink-0 rounded-lg bg-white p-1" alt="" />
+                  <p className="text-[14px] text-muted">
+                    You are reviewing <span className="font-semibold text-ink">{selectedDish.name}</span>
+                  </p>
+                </div>
+              )}
+              <div>
+                <p className="mb-2 text-[14px] font-medium">Need a starting point?</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Add a review prompt">
+                  {REVIEW_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => addPrompt(prompt)}
+                      disabled={state.loading || !canAddPrompt(form.body, prompt)}
+                      className="round min-h-9 rounded-full border border-line-strong px-3 text-[13px] text-muted transition-colors hover:border-rose hover:bg-blush-soft hover:text-berry disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      + {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Field label="Your review" error={errors.body} hint={`${form.body.length} / ${REVIEW_LIMIT} characters; at least 10`}>
+                <Textarea
+                  value={form.body}
+                  minLength={10}
+                  required
+                  onChange={(e) => {
+                    setForm((current) => ({ ...current, body: e.target.value }))
+                    clearError('body')
+                  }}
+                  placeholder="What stood out about the taste, texture, or toppings?"
+                  maxLength={REVIEW_LIMIT}
+                  disabled={state.loading}
+                />
               </Field>
               {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
-              <Button type="submit" variant="leaf" loading={state.loading}>
-                Post review
+              <Button type="submit" variant="rose" loading={state.loading}>
+                Share my review
               </Button>
             </form>
           </section>
@@ -156,7 +263,16 @@ export function ReviewsPage() {
             </div>
           ) : (
             <div className="mt-6">
-              <EmptyState icon={<MessageSquareText aria-hidden />} title={`No ${filter}-star reviews yet`} body="Try another rating, or be the first to write one." action={<Button variant="leaf" onClick={() => setFilter(0)}>Show all reviews</Button>} />
+              <EmptyState
+                icon={<MessageSquareText aria-hidden />}
+                title={`No ${filter}-star reviews yet`}
+                body="Be the first to share a review with this rating."
+                action={
+                  <Button variant="rose" onClick={() => document.getElementById('write')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                    Write a review
+                  </Button>
+                }
+              />
             </div>
           )}
         </section>

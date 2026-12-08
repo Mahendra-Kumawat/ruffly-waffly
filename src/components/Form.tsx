@@ -4,7 +4,7 @@ import { cloneElement, isValidElement, useId, type InputHTMLAttributes, type Rea
 import { cx } from '../lib/hooks'
 
 const control =
-  'w-full rounded-[var(--radius-sm)] border-[1.5px] border-line-strong bg-white px-4 text-[15px] text-ink placeholder:text-faint transition-[border-color,box-shadow] duration-[var(--duration-fast)] hov:border-muted focus:border-leaf focus:outline-none focus-visible:outline-none focus:shadow-[0_0_0_4px_rgb(23_96_60/0.15)] data-[force~=focus]:border-leaf data-[force~=focus]:shadow-[0_0_0_4px_rgb(23_96_60/0.15)] disabled:cursor-not-allowed disabled:bg-card disabled:text-muted aria-[invalid=true]:border-tomato-ink aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(192_61_23/0.15)]'
+  'w-full rounded-[var(--radius-sm)] border-[1.5px] border-line-strong bg-white px-4 text-[15px] text-ink placeholder:text-faint transition-[border-color,box-shadow] duration-[var(--duration-fast)] hov:border-muted focus:border-rose focus:outline-none focus-visible:outline-none focus:shadow-[0_0_0_4px_rgb(196_24_102/0.16)] data-[force~=focus]:border-rose data-[force~=focus]:shadow-[0_0_0_4px_rgb(196_24_102/0.16)] disabled:cursor-not-allowed disabled:bg-card disabled:text-muted aria-[invalid=true]:border-coral-ink aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(190_18_60/0.15)]'
 
 type FieldProps = { label: string; error?: string; hint?: string; children: ReactElement<Record<string, unknown>>; className?: string; optional?: boolean }
 
@@ -28,7 +28,7 @@ export function Field({ label, error, hint, children, className, optional }: Fie
         </p>
       )}
       {error && (
-        <p id={`${id}-err`} className="flex items-center gap-1.5 text-[13px] text-tomato-ink">
+        <p id={`${id}-err`} className="flex items-center gap-1.5 text-[13px] text-coral-ink">
           <AlertCircle className="size-3.5 shrink-0" aria-hidden />
           {error}
         </p>
@@ -63,7 +63,7 @@ export function FormMessage({ tone, children }: { tone: 'error' | 'success'; chi
       role={tone === 'error' ? 'alert' : 'status'}
       className={cx(
         'flex items-start gap-2.5 rounded-[var(--radius-sm)] px-4 py-3 text-[14px]',
-        tone === 'error' ? 'bg-[#fdeee8] text-tomato-ink' : 'bg-lime-soft text-forest',
+        tone === 'error' ? 'bg-[#fdebf0] text-coral-ink' : 'bg-blush-soft text-berry',
       )}
     >
       {tone === 'error' ? <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> : <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />}
@@ -116,9 +116,9 @@ export function ChoiceGroup<T extends string>({
             <label
               key={o.value}
               className={cx(
-                'relative flex cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] border-[1.5px] bg-white transition-colors duration-[var(--duration-fast)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-leaf',
+                'relative flex cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] border-[1.5px] bg-white transition-colors duration-[var(--duration-fast)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rose',
                 size === 'sm' ? 'min-h-12 px-3 py-2' : 'min-h-16 px-4 py-3',
-                checked ? 'border-leaf bg-lime-soft' : 'border-line-strong hover:border-muted',
+                checked ? 'border-rose bg-blush-soft' : 'border-line-strong hover:border-muted',
                 o.disabled && 'pointer-events-none opacity-45',
               )}
             >
@@ -131,7 +131,7 @@ export function ChoiceGroup<T extends string>({
                 onChange={() => onChange(o.value)}
                 className="sr-only"
               />
-              {o.icon && <span className={cx('shrink-0 [&_svg]:size-5', checked ? 'text-leaf' : 'text-muted')}>{o.icon}</span>}
+              {o.icon && <span className={cx('shrink-0 [&_svg]:size-5', checked ? 'text-rose' : 'text-muted')}>{o.icon}</span>}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[15px] font-medium">{o.label}</span>
                 {o.detail && <span className="text-[13px] text-muted">{o.detail}</span>}
@@ -139,7 +139,7 @@ export function ChoiceGroup<T extends string>({
               <span
                 className={cx(
                   'round flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors',
-                  checked ? 'border-leaf bg-leaf text-white' : 'border-line-strong',
+                  checked ? 'border-rose bg-rose text-white' : 'border-line-strong',
                 )}
                 aria-hidden
               >
@@ -150,7 +150,7 @@ export function ChoiceGroup<T extends string>({
         })}
       </div>
       {error && (
-        <p id={`${id}-err`} className="mt-1.5 flex items-center gap-1.5 text-[13px] text-tomato-ink">
+        <p id={`${id}-err`} className="mt-1.5 flex items-center gap-1.5 text-[13px] text-coral-ink">
           <AlertCircle className="size-3.5" aria-hidden />
           {error}
         </p>
@@ -164,14 +164,14 @@ export function CheckRow({ checked, onChange, label, aside, disabled }: { checke
   return (
     <label
       className={cx(
-        'flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-3 transition-colors hover:bg-card has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-leaf',
+        'flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-3 transition-colors hover:bg-card has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-rose',
         disabled && 'pointer-events-none opacity-45',
       )}
     >
       <input type="checkbox" className="sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
-        className={cx('flex size-5 shrink-0 items-center justify-center rounded-[6px] border-[1.5px] transition-colors', checked ? 'border-leaf bg-leaf text-white' : 'border-line-strong bg-white')}
+        className={cx('flex size-5 shrink-0 items-center justify-center rounded-[6px] border-[1.5px] transition-colors', checked ? 'border-rose bg-rose text-white' : 'border-line-strong bg-white')}
       >
         {checked && <Check className="size-3.5" strokeWidth={3} />}
       </span>

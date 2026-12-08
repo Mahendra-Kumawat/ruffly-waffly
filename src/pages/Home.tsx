@@ -1,19 +1,26 @@
-import { ArrowDown, ArrowRight, ChefHat, MapPin, ShoppingBag, Star } from 'lucide-react'
+import { ArrowRight, Star } from 'lucide-react'
 import { motion } from 'motion/react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { ButtonLink } from '../components/Button'
-import { CategoryTile, DealCard, DishCard, PromoBurger, PromoFresh, PromoPizza, ReviewCard } from '../components/Cards'
-import { AvatarStack, Photo, Reveal, SectionHeading, Stars } from '../components/Display'
-import { CATEGORIES, CATEGORY_BAND, FLASH_DEALS, HERO, MENU, REVIEWS, STATS, STEPS, TOP_PICKS } from '../data'
+import { CategoryTile, DealCard, DishCard, ReviewCard } from '../components/Cards'
+import { AvatarStack, Photo, Reveal, SectionHeading, Stars, Tilt3D } from '../components/Display'
+import { CATEGORIES, CATEGORY_BAND, FLASH_DEALS, HERO, MENU, REVIEWS, TOP_PICKS } from '../data'
 import { cx, useDocumentTitle } from '../lib/hooks'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
+const HERO_TREATS = [
+  { label: 'Waffles', photo: 'waffleStack', category: 'belgian', alt: 'Golden waffles topped with fresh berries' },
+  { label: 'Mini pancakes', photo: 'miniRoyalPancake', category: 'mini', alt: 'Mini pancakes topped with berries and cream' },
+  { label: 'Thick shakes', photo: 'heroMilkshake', category: 'shakes', alt: 'Transparent milkshake topped with whipped cream' },
+] as const
+
 export function Sparkle({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <path d="M20 2c2 9 6 13 16 15-10 2-14 6-16 16-2-10-6-14-16-16C14 15 18 11 20 2z" fill="var(--color-sun)" transform="rotate(12 20 20)" />
+      <path d="M20 2c2 9 6 13 16 15-10 2-14 6-16 16-2-10-6-14-16-16C14 15 18 11 20 2z" fill="var(--color-candy)" transform="rotate(12 20 20)" />
     </svg>
   )
 }
@@ -39,8 +46,11 @@ export function BlobFrame({ children, className }: { children: React.ReactNode; 
 }
 
 function Hero() {
+  const [activeTreat, setActiveTreat] = useState(2)
+  const treat = HERO_TREATS[activeTreat]
+
   return (
-    <section className="on-dark doodles relative overflow-hidden bg-forest text-white">
+    <section className="on-dark doodles relative overflow-hidden bg-berry text-white">
       <div className="container-page relative grid items-center gap-y-10 pt-8 pb-20 md:pt-14 lg:min-h-[760px] lg:grid-cols-[1.12fr_1fr_0.62fr] lg:gap-x-6 lg:pt-6 lg:pb-24">
         <div className="relative z-10">
           <motion.h1
@@ -49,7 +59,7 @@ function Hero() {
             transition={{ duration: 0.7, ease }}
             className="text-[clamp(3.2rem,1.6rem+5.4vw,6rem)] leading-[1.02] font-bold tracking-[-0.03em]"
           >
-            <span className="text-sun">{HERO.titleAccent}</span>
+            <span className="text-candy">{HERO.titleAccent}</span>
             <br />
             {HERO.title.split(' ').slice(0, 2).join(' ')}
             <br />
@@ -59,7 +69,7 @@ function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.12, ease }}
-            className="mt-8 max-w-[470px] text-[16px] leading-[1.75] text-on-forest-muted"
+            className="mt-8 max-w-[470px] text-[16px] leading-[1.75] text-on-berry-muted"
           >
             {HERO.body}
           </motion.p>
@@ -75,17 +85,39 @@ function Hero() {
             <Stars value={5} showValue={false} size={15} />
             <blockquote className="mt-2 max-w-[300px] text-[15px] leading-snug">“{HERO.quote}”</blockquote>
           </motion.figure>
-          <motion.div initial={{ opacity: 0, scale: 0.9, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.1, ease }} className="relative w-full max-w-[380px]">
-            <div className="absolute inset-x-[8%] top-[12%] bottom-[2%] rounded-[44%] bg-[radial-gradient(closest-side,rgb(247_195_46/0.28),transparent)]" aria-hidden />
-            <Photo name="waffleStack" eager className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
-          </motion.div>
+          <Tilt3D className="w-full max-w-[380px]" maxTilt={8}>
+            <div className="relative w-full">
+              <div className="absolute inset-x-[8%] top-[12%] bottom-[2%] rounded-[44%] bg-[radial-gradient(closest-side,rgb(255_179_217/0.34),transparent)]" aria-hidden />
+              <div key={treat.photo} className="relative motion-safe:animate-pop">
+                <Link to={`/menu?category=${treat.category}`} aria-label={`Explore ${treat.label}`}>
+                  <Photo name={treat.photo} eager alt={treat.alt} className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
+                </Link>
+              </div>
+            </div>
+          </Tilt3D>
+          <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a featured treat">
+            {HERO_TREATS.map((item, index) => (
+              <button
+                key={item.label}
+                type="button"
+                aria-pressed={activeTreat === index}
+                onClick={() => setActiveTreat(index)}
+                className={cx(
+                  'round min-h-9 rounded-full border px-4 text-[13px] font-medium transition-colors duration-[var(--duration-fast)]',
+                  activeTreat === index ? 'border-candy bg-candy text-ink' : 'border-white/30 bg-white/5 text-on-berry-muted hover:bg-white/10',
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <Sparkle className="absolute bottom-[-6%] left-[-4%] size-10 motion-safe:animate-spin-slow lg:left-[-14%]" />
         </div>
 
         <div className="relative hidden flex-col items-start gap-6 lg:flex">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease }} className="w-full max-w-[240px]">
             <BlobFrame className="aspect-[0.92]">
-              <div className="relative size-full bg-[linear-gradient(160deg,#ffd659,#f7a72e)]">
+              <div className="relative size-full bg-[linear-gradient(160deg,#ffc7e3,#ff7eb6)]">
                 <Photo name="biscoffCone" eager className="absolute top-[18%] left-[-14%] w-[128%] -rotate-[12deg]" alt="Biscoff waffle cone" />
                 <Photo name="miniPancakes" eager className="absolute bottom-[2%] left-[38%] w-[46%] rotate-[8deg]" alt="" />
               </div>
@@ -101,33 +133,7 @@ function Hero() {
           </motion.div>
         </div>
 
-        <a
-          href="#offers"
-          aria-label="Scroll to offers"
-          className="round absolute right-[clamp(16px,5vw,100px)] bottom-8 hidden size-12 items-center justify-center rounded-full border-[1.5px] border-white/70 text-white transition-colors hover:bg-white hover:text-forest md:flex"
-        >
-          <ArrowDown className="size-5 motion-safe:animate-bounce" aria-hidden />
-        </a>
-      </div>
-    </section>
-  )
-}
 
-function Offers() {
-  return (
-    <section id="offers" className="container-page scroll-mt-24 pt-20 md:pt-28" aria-label="Offers">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="grid gap-6">
-          <Reveal>
-            <PromoFresh />
-          </Reveal>
-          <Reveal delay={0.08}>
-            <PromoPizza />
-          </Reveal>
-        </div>
-        <Reveal delay={0.14} className="h-full">
-          <PromoBurger className="h-full" />
-        </Reveal>
       </div>
     </section>
   )
@@ -141,7 +147,7 @@ function TopPicks() {
         align="center"
         title={<span id="picks">Our top picks</span>}
         action={
-          <Link to="/menu" className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-medium text-leaf hover:underline">
+          <Link to="/menu" className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-medium text-rose hover:underline">
             See the full menu <ArrowRight className="size-4" aria-hidden />
           </Link>
         }
@@ -159,17 +165,15 @@ function TopPicks() {
 
 // Desktop positions for the floating category tiles around the waffle board.
 const TILE_SPOTS = [
-  'lg:left-[8%] lg:top-[30%]',
-  'lg:left-[27%] lg:top-[4%]',
-  'lg:right-[3%] lg:top-[24%]',
-  'lg:left-[50%] lg:top-[56%]',
-  'lg:left-[25%] lg:top-[66%]',
-  'lg:right-[16%] lg:top-[-2%]',
+  'lg:left-[8%] lg:top-[24%]',
+  'lg:right-[3%] lg:top-[18%]',
+  'lg:left-[12%] lg:top-[66%]',
+  'lg:right-[8%] lg:top-[62%]',
 ]
 
 function Categories() {
   return (
-    <section className="mt-24 bg-lime md:mt-28" aria-labelledby="cats">
+    <section className="mt-24 bg-blush md:mt-28" aria-labelledby="cats">
       <div className="container-page py-16 md:py-20">
         <SectionHeading align="split" title={<span id="cats">{CATEGORY_BAND.title}</span>} body={CATEGORY_BAND.body} />
         <div className="relative mt-10 lg:mt-6 lg:h-[560px]">
@@ -177,7 +181,7 @@ function Categories() {
             <Photo name="waffleBoard" className="absolute inset-0 size-full drop-shadow-[0_30px_40px_rgb(0_0_0/0.3)]" alt="" />
           </div>
           <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-4 lg:static lg:mx-0 lg:block lg:overflow-visible lg:p-0">
-            {CATEGORIES.slice(0, 6).map((c, i) => (
+            {CATEGORIES.map((c, i) => (
               <li key={c.id} className={cx('shrink-0 lg:absolute', TILE_SPOTS[i])}>
                 <Reveal delay={i * 0.06}>
                   <CategoryTile category={c} to={`/menu?category=${c.id}`} />
@@ -186,7 +190,7 @@ function Categories() {
             ))}
           </ul>
           <div className="mt-6 flex justify-end lg:absolute lg:right-0 lg:bottom-0 lg:mt-0">
-            <ButtonLink to="/menu" variant="leaf" size="sm">
+            <ButtonLink to="/menu" variant="rose" size="sm">
               {CATEGORY_BAND.cta}
             </ButtonLink>
           </div>
@@ -218,44 +222,6 @@ function FlashDeals() {
   )
 }
 
-function HowItWorks() {
-  const icons = [ChefHat, ShoppingBag, MapPin]
-  return (
-    <section className="container-page pt-24 md:pt-28" aria-labelledby="how">
-      <div className="grid gap-10 rounded-[var(--radius-xl)] bg-card p-8 md:p-12 lg:grid-cols-[0.9fr_2fr] lg:items-center">
-        <div>
-          <SectionHeading title={<span id="how">Hot food in three steps</span>} body="No account needed. Your cart and orders stay on this device." />
-          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
-            {STATS.map((s) => (
-              <div key={s.label}>
-                <dt className="text-[13px] text-muted">{s.label}</dt>
-                <dd className="text-[26px] font-semibold tracking-[-0.02em]">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((s, i) => {
-            const Icon = icons[i]
-            return (
-              <li key={s.title}>
-                <Reveal delay={i * 0.08} className="flex h-full flex-col gap-3 rounded-[var(--radius-md)] bg-white p-6 shadow-[var(--shadow-card)]">
-                  <span className="round flex size-12 items-center justify-center rounded-full bg-sun text-ink">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <span className="text-[13px] font-medium text-muted">Step {i + 1}</span>
-                  <h3 className="text-[19px] font-semibold">{s.title}</h3>
-                  <p className="text-[15px] leading-relaxed text-muted">{s.body}</p>
-                </Reveal>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
 function ReviewsStrip() {
   return (
     <section className="container-page pt-24 pb-24 md:pt-28 md:pb-28" aria-labelledby="loved">
@@ -264,7 +230,7 @@ function ReviewsStrip() {
         title={<span id="loved">Loved by 1,500+ people a week</span>}
         body={
           <span className="inline-flex items-center gap-2 text-ink">
-            <Star className="size-4 text-sun" fill="currentColor" strokeWidth={0} aria-hidden />
+            <Star className="size-4 text-candy" fill="currentColor" strokeWidth={0} aria-hidden />
             4.8 average from verified orders
           </span>
         }
@@ -290,11 +256,9 @@ export function Home() {
   return (
     <>
       <Hero />
-      <Offers />
       <TopPicks />
       <Categories />
       <FlashDeals />
-      <HowItWorks />
       <ReviewsStrip />
     </>
   )

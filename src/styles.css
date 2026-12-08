@@ -10,29 +10,29 @@
   --font-sans: 'Outfit', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* Brand */
-  --color-forest: #104a2f; /* hero, footer, dark bands */
-  --color-forest-2: #0b3923; /* forest hover, pressed */
-  --color-leaf: #17603c; /* add buttons, solid green controls */
-  --color-leaf-2: #1d7449; /* leaf hover */
-  --color-sun: #f7c32e; /* primary CTA, display accent, discount badges */
-  --color-sun-2: #ffd659; /* sun hover */
-  --color-sun-soft: #fde68a; /* yellow promo card */
-  --color-lime: #c4e2a3; /* category band */
-  --color-lime-soft: #e9f4dc; /* chips, selected rows */
-  --color-tomato: #ef5a2f; /* burger promo card, large display only */
-  --color-tomato-ink: #c03d17; /* small red text: errors, strike prices on white */
+  --color-berry: #9d1758; /* hero, footer, dark bands */
+  --color-berry-2: #7a1043; /* berry hover, pressed */
+  --color-rose: #c41866; /* add buttons, solid pink controls */
+  --color-rose-2: #db2777; /* rose hover */
+  --color-candy: #ffb3d9; /* primary CTA, display accent, discount badges */
+  --color-candy-2: #ffc7e3; /* candy hover */
+  --color-candy-soft: #ffe0ef; /* soft pink promo card, notices */
+  --color-blush: #fbcfe8; /* category band */
+  --color-blush-soft: #fce7f3; /* chips, selected rows */
+  --color-coral: #e11d48; /* promo card, large display only */
+  --color-coral-ink: #be123c; /* small rose-red text: errors, strike prices on white */
 
   /* Neutrals */
   --color-paper: #ffffff;
-  --color-card: #f4f4f1; /* dish cards, image wells */
-  --color-card-2: #ebebe6; /* card hover */
-  --color-line: #e4e5df;
-  --color-line-strong: #cfd1c8;
-  --color-ink: #121813;
-  --color-muted: #535b55; /* AA on paper, card and lime */
-  --color-faint: #9aa09b; /* decoration only */
-  --color-on-forest-muted: #c9d8cf; /* body copy on forest, AA */
-  --color-scrim: #08140d;
+  --color-card: #fdf2f6; /* dish cards, image wells */
+  --color-card-2: #f8e2ec; /* card hover */
+  --color-line: #f2dae4;
+  --color-line-strong: #dfb7c8;
+  --color-ink: #240e1a;
+  --color-muted: #664556; /* AA on paper, card and blush */
+  --color-faint: #a88a99; /* decoration only */
+  --color-on-berry-muted: #fad4e6; /* body copy on berry, AA */
+  --color-scrim: #1e0914;
 
   --radius-xs: 10px;
   --radius-sm: 14px; /* inputs in dense rows, small tiles */
@@ -40,9 +40,9 @@
   --radius-lg: 28px; /* promo cards, dialogs */
   --radius-xl: 40px; /* bands */
 
-  --shadow-card: 0 1px 2px rgb(18 24 19 / 0.04), 0 10px 30px -14px rgb(18 24 19 / 0.18);
-  --shadow-float: 0 2px 6px rgb(18 24 19 / 0.06), 0 24px 50px -20px rgb(18 24 19 / 0.35);
-  --shadow-drawer: -24px 0 60px -24px rgb(8 20 13 / 0.45);
+  --shadow-card: 0 1px 2px rgb(36 14 26 / 0.04), 0 10px 30px -14px rgb(36 14 26 / 0.16);
+  --shadow-float: 0 2px 6px rgb(36 14 26 / 0.06), 0 24px 50px -20px rgb(36 14 26 / 0.32);
+  --shadow-drawer: -24px 0 60px -24px rgb(30 9 20 / 0.42);
   --shadow-food: 0 30px 40px -20px rgb(0 0 0 / 0.45);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -121,23 +121,23 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-leaf);
+    outline: 3px solid var(--color-rose);
     outline-offset: 2px;
   }
   [data-force~='focus']:not(input, select, textarea) {
-    outline: 3px solid var(--color-leaf);
+    outline: 3px solid var(--color-rose);
     outline-offset: 2px;
   }
   .on-dark [data-force~='focus'],
   .on-dark[data-force~='focus'] {
-    outline-color: var(--color-sun);
+    outline-color: var(--color-candy);
   }
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--color-sun);
+    outline-color: var(--color-candy);
   }
   ::selection {
-    background: color-mix(in srgb, var(--color-sun) 55%, transparent);
+    background: color-mix(in srgb, var(--color-candy) 60%, transparent);
   }
   img,
   svg {
@@ -159,7 +159,7 @@
     margin-inline: auto;
     padding-inline: clamp(16px, 5vw, 100px);
   }
-  /* Faint food doodles behind the forest bands. */
+  /* Faint food doodles behind the berry bands. */
   .doodles {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 70c0-22 18-36 40-36s40 14 40 36z'/%3E%3Cpath d='M28 80h84M32 92h76c0 8-8 14-18 14H50c-10 0-18-6-18-14z'/%3E%3Cpath d='M170 30l60 30-60 40z'/%3E%3Ccircle cx='190' cy='58' r='5'/%3E%3Cpath d='M160 170h50l-6 60h-38zM168 170l-6-30M182 170v-36M196 170l4-32'/%3E%3Cpath d='M40 170c0 30 20 50 40 50s40-20 40-50zM60 160c0-10 6-14 6-24M80 160c0-10 6-14 6-24'/%3E%3C/svg%3E");
   }

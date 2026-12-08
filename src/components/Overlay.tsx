@@ -113,9 +113,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className="on-dark pointer-events-auto flex min-h-12 items-center gap-3 rounded-full bg-forest py-2 pr-2 pl-4 text-[14px] text-white shadow-[var(--shadow-float)]"
+              className="on-dark pointer-events-auto flex min-h-12 items-center gap-3 rounded-full bg-berry py-2 pr-2 pl-4 text-[14px] text-white shadow-[var(--shadow-float)]"
             >
-              <CircleCheck className="size-4 shrink-0 text-sun" aria-hidden />
+              <CircleCheck className="size-4 shrink-0 text-candy" aria-hidden />
               <span>{t.message}</span>
               {t.action}
             </motion.div>
@@ -131,8 +131,8 @@ export const useToast = () => useContext(ToastContext)
 /** A static toast for the style guide. */
 export function ToastPreview({ children }: { children: ReactNode }) {
   return (
-    <div className="on-dark flex min-h-12 w-fit items-center gap-3 rounded-full bg-forest py-2 pr-4 pl-4 text-[14px] text-white shadow-[var(--shadow-float)]">
-      <CircleCheck className="size-4 text-sun" aria-hidden />
+    <div className="on-dark flex min-h-12 w-fit items-center gap-3 rounded-full bg-berry py-2 pr-4 pl-4 text-[14px] text-white shadow-[var(--shadow-float)]">
+      <CircleCheck className="size-4 text-candy" aria-hidden />
       {children}
     </div>
   )

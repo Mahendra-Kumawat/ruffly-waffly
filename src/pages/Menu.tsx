@@ -95,7 +95,7 @@ export function MenuPage() {
 
   return (
     <>
-      <PageHeader title="Menu & flavors" body="Seven kitchens, one order. Everything is made in house today and priced with any live deals already applied.">
+      <PageHeader title="Menu & flavors" body="Four kitchens, crafted fresh daily. Everything is made in house today and priced with any live deals already applied.">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-8 max-w-[560px]">
           <label htmlFor="menu-search" className="sr-only">
             Search the menu
@@ -107,8 +107,8 @@ export function MenuPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search waffles, pancakes, cones..."
-              className="round h-14 w-full rounded-full bg-white pr-5 pl-13 text-[16px] text-ink placeholder:text-muted focus:outline-3 focus:outline-sun"
+              placeholder="Search waffles, mini pancakes, shakes..."
+              className="round h-14 w-full rounded-full bg-white pr-5 pl-13 text-[16px] text-ink placeholder:text-muted focus:outline-3 focus:outline-candy"
             />
           </div>
         </form>
@@ -159,9 +159,9 @@ export function MenuPage() {
         </div>
 
         {status === 'offline' && (
-          <p role="status" className="mt-6 flex items-center gap-2 rounded-[var(--radius-sm)] bg-sun-soft px-4 py-3 text-[14px]">
+          <p role="status" className="mt-6 flex items-center gap-2 rounded-[var(--radius-sm)] bg-candy-soft px-4 py-3 text-[14px]">
             <WifiOff className="size-4" aria-hidden />
-            We could not reach the kitchen just now. You can still browse; checkout will retry when you are back online.
+            We could not reach the kitchen just now. You can still browse the full menu offline.
           </p>
         )}
 
@@ -178,7 +178,7 @@ export function MenuPage() {
             body={onlySaved && !saved.length ? 'Tap the heart on any dish to keep it here for next time.' : 'Try a different search or clear the filters to see the whole menu.'}
             action={
               filtered ? (
-                <Button variant="leaf" icon={<RotateCcw className="size-4" aria-hidden />} onClick={reset}>
+                <Button variant="rose" icon={<RotateCcw className="size-4" aria-hidden />} onClick={reset}>
                   Clear filters
                 </Button>
               ) : undefined

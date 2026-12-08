@@ -6,7 +6,7 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 
 export function useDocumentTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} | Waffly` : 'Waffly: waffles and pancakes, delivered warm'
+    document.title = title ? `${title} | TheSweetStory` : 'TheSweetStory: a little sweetness in every story'
   }, [title])
 }
 

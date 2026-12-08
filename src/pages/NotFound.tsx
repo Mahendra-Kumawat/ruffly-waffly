@@ -5,12 +5,12 @@ import { useDocumentTitle } from '../lib/hooks'
 export function NotFound() {
   useDocumentTitle('Page not found')
   return (
-    <section className="on-dark doodles overflow-hidden bg-forest text-white">
+    <section className="on-dark doodles overflow-hidden bg-berry text-white">
       <div className="container-page grid min-h-[70vh] items-center gap-10 py-16 md:grid-cols-2">
         <div>
-          <p className="text-[18px] font-medium text-sun">404</p>
+          <p className="text-[18px] font-medium text-candy">404</p>
           <h1 className="mt-3 text-[clamp(2.6rem,1.6rem+3vw,4.4rem)] leading-[1.02] font-bold">This plate is empty</h1>
-          <p className="mt-5 max-w-[440px] text-[17px] leading-relaxed text-on-forest-muted">The page you are after has been eaten, moved or never existed. The menu is still very much here.</p>
+          <p className="mt-5 max-w-[440px] text-[17px] leading-relaxed text-on-berry-muted">The page you are after has been eaten, moved or never existed. The menu is still very much here.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink to="/menu" size="lg">
               Browse the menu

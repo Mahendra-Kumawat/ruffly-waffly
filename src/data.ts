@@ -3,17 +3,10 @@
 // server against the same numbers the page shows.
 
 export const SITE = {
-  name: 'Waffly',
-  tagline: 'Golden waffles and fluffy pancakes, made fresh and delivered warm.',
-  phone: '+1 (415) 555-0186',
-  phoneHref: 'tel:+14155550186',
-  email: 'hello@waffly.example',
-  address: '48 Hayes Street, San Francisco, CA 94102',
-  hours: [
-    { days: 'Monday to Thursday', time: '08:00 to 20:00' },
-    { days: 'Friday and Saturday', time: '08:00 to 22:00' },
-    { days: 'Sunday', time: '09:00 to 19:00' },
-  ],
+  name: 'TheSweetStory',
+  tagline: 'Golden waffles, fluffy pancakes, creamy cheesecakes and fudgy brownies.',
+  address: 'Sector 52, Noida, Uttar Pradesh, India',
+  hours: [{ days: 'Every day', time: '5:00 PM – 11:00 PM' }],
   currency: 'USD',
   deliveryFee: 2.99,
   freeDeliveryOver: 30,
@@ -24,12 +17,11 @@ export const SITE = {
 }
 
 // ---------------------------------------------------------------------------
-// Photos. Every dish, card and hero picks its image by key from here. The
-// cut-outs are transparent WebP in public/images/photos/. To use your own
-// photography, point `src` at a file in public/images/ or any URL and update
-// `alt`. Cut-outs on a transparent background fit the layout best.
+// Photos. Every dish, card and hero picks its image by key from here. Existing
+// cut-outs live in public/images/photos; the newer menu photos live in public/image.
 
 const photo = (name: string, alt: string) => ({ src: `/images/photos/${name}.webp`, alt })
+const uploadedPhoto = (name: string, alt: string) => ({ src: `/image/${name}.webp`, alt })
 
 export const PHOTOS = {
   waffleStack: photo('waffle-stack', 'Stack of golden Belgian waffles with cream, strawberries and blueberries'),
@@ -37,7 +29,11 @@ export const PHOTOS = {
   classicWaffle: photo('classic-waffle', 'Classic Belgian waffle with melted butter and maple syrup'),
   strawberryWaffle: photo('strawberry-waffle', 'Waffle with whipped cream, strawberry compote and fresh strawberries'),
   chocolateWaffle: photo('chocolate-waffle', 'Chocolate waffle with vanilla ice cream and chocolate sauce'),
-  redVelvetWaffle: photo('red-velvet-waffle', 'Red velvet waffle with cream cheese drizzle'),
+  redVelvetWaffle: uploadedPhoto('red_velvet_waffle', 'Red velvet waffles filled with cream cheese frosting'),
+  caramelDrizzledWaffles: uploadedPhoto('caramel_drizzled_waffles', 'Stack of waffles with caramel drizzle on a pink table'),
+  darkAndWhiteFantasyWaffle: uploadedPhoto('dark_and_white_fantasy_waffle', 'Dark chocolate waffles layered with white cream'),
+  nakedNutellaWaffle: uploadedPhoto('naked_nutella_waffle', 'Waffle filled with Nutella, served with a Nutella jar'),
+  biscoffMiniPancakes: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes drizzled with Biscoff spread'),
   cinnamonWaffle: photo('cinnamon-waffle', 'Cinnamon sugar waffle quarters with chocolate dip'),
   coneSundae: photo('bubble-sundae', 'Waffle cone filled with ice cream scoops, berries and sauce'),
   biscoffCone: photo('bubble-cone', 'Biscoff waffle cone with soft serve and a biscuit'),
@@ -55,6 +51,7 @@ export const PHOTOS = {
   chickenWaffles: photo('chicken-waffles', 'Crispy fried chicken on a Belgian waffle with maple syrup'),
   baconWaffle: photo('bacon-waffle', 'Belgian waffle topped with crispy bacon and maple syrup'),
   caramelShake: photo('caramel-shake', 'Salted caramel milkshake with whipped cream'),
+  heroMilkshake: uploadedPhoto('milkshake_transparent', 'Transparent milkshake topped with whipped cream'),
   mapleLatte: photo('maple-latte', 'Iced maple latte with milk and a cream swirl'),
 } as const
 
@@ -65,7 +62,7 @@ export const AVATARS = [1, 2, 3, 4, 5, 6].map((n) => `/images/people/avatar-${n}
 // ---------------------------------------------------------------------------
 // Menu
 
-export type CategoryId = 'belgian' | 'pancakes' | 'mini' | 'cones' | 'savory' | 'treats' | 'drinks'
+export type CategoryId = 'belgian' | 'mini' | 'cold-coffee' | 'shakes'
 
 export interface Category {
   id: CategoryId
@@ -75,12 +72,9 @@ export interface Category {
 
 export const CATEGORIES: Category[] = [
   { id: 'belgian', name: 'Belgian Waffles', photo: 'classicWaffle' },
-  { id: 'pancakes', name: 'Pancake Stacks', photo: 'pancakeStack' },
   { id: 'mini', name: 'Mini Pancakes', photo: 'miniRoyalPancake' },
-  { id: 'cones', name: 'Waffle Cones', photo: 'biscoffCone' },
-  { id: 'savory', name: 'Savory Waffles', photo: 'chickenWaffles' },
-  { id: 'treats', name: 'Sweet Treats', photo: 'chocolateWaffle' },
-  { id: 'drinks', name: 'Shakes & Drinks', photo: 'caramelShake' },
+  { id: 'cold-coffee', name: 'Cold Coffee', photo: 'mapleLatte' },
+  { id: 'shakes', name: 'Thick Shakes', photo: 'caramelShake' },
 ]
 
 export type DietTag = 'vegetarian' | 'vegan' | 'spicy' | 'gluten-free'
@@ -107,7 +101,7 @@ export interface Dish {
   rating: number
   reviews: number
   minutes: number
-  calories: number
+  calories?: number
   description: string
   diet: DietTag[]
   popular?: boolean
@@ -119,10 +113,6 @@ const stackSizes: Option[] = [
   { id: 'single', label: 'Single', price: 0 },
   { id: 'double', label: 'Double stack', price: 4 },
 ]
-const pancakeSizes: Option[] = [
-  { id: 'three', label: '3 pancakes', price: 0 },
-  { id: 'five', label: '5 pancakes', price: 3.5 },
-]
 const cupSizes: Option[] = [
   { id: 'regular', label: 'Regular', price: 0 },
   { id: 'large', label: 'Large', price: 1.5 },
@@ -133,13 +123,6 @@ const waffleToppings: Option[] = [
   { id: 'chocolate', label: 'Hot chocolate sauce', price: 1 },
   { id: 'ice-cream', label: 'Vanilla ice cream', price: 2 },
   { id: 'caramel', label: 'Salted caramel', price: 1 },
-]
-const pancakeToppings: Option[] = [
-  { id: 'cream', label: 'Whipped cream', price: 0.75 },
-  { id: 'blueberries', label: 'Blueberry compote', price: 1.5 },
-  { id: 'bacon', label: 'Crispy bacon', price: 2 },
-  { id: 'ice-cream', label: 'Vanilla ice cream', price: 2 },
-  { id: 'maple', label: 'Extra maple syrup', price: 0.5 },
 ]
 
 const miniSizes: Option[] = [
@@ -167,6 +150,48 @@ export const MENU: Dish[] = [
     description: 'A deep-pocketed Belgian waffle with a crisp golden crust and a light, airy centre, finished with butter and warm maple syrup.',
     diet: ['vegetarian'],
     popular: true,
+    sizes: stackSizes,
+    extras: waffleToppings,
+  },
+  {
+    slug: 'caramel-drizzled-waffle',
+    name: 'Caramel Drizzled Waffle',
+    category: 'belgian',
+    photo: 'caramelDrizzledWaffles',
+    price: 9.5,
+    rating: 0,
+    reviews: 0,
+    minutes: 10,
+    description: 'Golden Belgian waffles finished with a generous caramel drizzle and a light dusting of sugar.',
+    diet: ['vegetarian'],
+    sizes: stackSizes,
+    extras: waffleToppings,
+  },
+  {
+    slug: 'dark-and-white-fantasy-waffle',
+    name: 'Dark & White Fantasy Waffle',
+    category: 'belgian',
+    photo: 'darkAndWhiteFantasyWaffle',
+    price: 10.95,
+    rating: 0,
+    reviews: 0,
+    minutes: 12,
+    description: 'Rich chocolate waffles layered with smooth white cream for a dark-and-white dessert fantasy.',
+    diet: ['vegetarian'],
+    sizes: stackSizes,
+    extras: waffleToppings,
+  },
+  {
+    slug: 'naked-nutella-waffle',
+    name: 'Naked Nutella Waffle',
+    category: 'belgian',
+    photo: 'nakedNutellaWaffle',
+    price: 10.5,
+    rating: 0,
+    reviews: 0,
+    minutes: 10,
+    description: 'A warm waffle filled with smooth Nutella and finished simply with a dusting of sugar.',
+    diet: ['vegetarian'],
     sizes: stackSizes,
     extras: waffleToppings,
   },
@@ -201,53 +226,21 @@ export const MENU: Dish[] = [
     sizes: stackSizes,
     extras: waffleToppings,
   },
-  {
-    slug: 'buttermilk-pancake-stack',
-    name: 'Buttermilk Pancake Stack',
-    category: 'pancakes',
-    photo: 'pancakeStack',
-    price: 8.95,
-    rating: 4.8,
-    reviews: 1104,
-    minutes: 10,
-    calories: 560,
-    description: 'Thick, cloud-soft pancakes made with real buttermilk, served with a pat of butter and a jug of warm maple syrup.',
-    diet: ['vegetarian'],
-    popular: true,
-    sizes: pancakeSizes,
-    extras: pancakeToppings,
-  },
-  {
-    slug: 'blueberry-pancake-stack',
-    name: 'Blueberry Pancake Stack',
-    category: 'pancakes',
-    photo: 'blueberryPancakes',
-    price: 10.5,
-    rating: 4.7,
-    reviews: 512,
-    minutes: 12,
-    calories: 590,
-    description: 'Pancakes studded with blueberries and topped with glossy compote, fresh berries and a swirl of cream.',
-    diet: ['vegetarian'],
-    sizes: pancakeSizes,
-    extras: pancakeToppings.filter((e) => e.id !== 'blueberries'),
-  },
-  {
-    slug: 'banana-caramel-pancakes',
-    name: 'Banana Caramel Pancakes',
-    category: 'pancakes',
-    photo: 'bananaPancakes',
-    price: 10.95,
-    rating: 4.7,
-    reviews: 466,
-    minutes: 12,
-    calories: 620,
-    description: 'A stack of buttermilk pancakes with caramelised banana, thick salted caramel sauce and toasted walnuts.',
-    diet: ['vegetarian'],
-    sizes: pancakeSizes,
-    extras: pancakeToppings,
-  },
   // --- Mini pancakes: the MH house line -------------------------------------
+  {
+    slug: 'biscoff-mini-pancakes',
+    name: 'Biscoff Mini Pancakes',
+    category: 'mini',
+    photo: 'biscoffMiniPancakes',
+    price: 8.95,
+    rating: 0,
+    reviews: 0,
+    minutes: 8,
+    description: 'Soft mini pancakes drizzled with Biscoff spread and finished with a little biscuit crumble.',
+    diet: ['vegetarian'],
+    sizes: miniSizes,
+    extras: miniToppings,
+  },
   {
     slug: 'mh-maple-classic',
     name: 'MH Maple Classic',
@@ -359,120 +352,9 @@ export const MENU: Dish[] = [
     extras: miniToppings,
   },
   {
-    slug: 'waffle-cone-sundae',
-    name: 'Waffle Cone Sundae',
-    category: 'cones',
-    photo: 'coneSundae',
-    price: 9.95,
-    rating: 4.8,
-    reviews: 643,
-    minutes: 8,
-    calories: 480,
-    description: 'A crisp waffle cone loaded with scoops of vanilla and strawberry ice cream, berries, cream and chocolate sauce.',
-    diet: ['vegetarian'],
-    popular: true,
-    extras: [
-      { id: 'extra-scoop', label: 'Extra scoop', price: 2 },
-      { id: 'biscoff', label: 'Biscoff drizzle', price: 1 },
-      { id: 'nuts', label: 'Toasted hazelnuts', price: 1 },
-    ],
-  },
-  {
-    slug: 'biscoff-cookie-cone',
-    name: 'Biscoff Cookie Cone',
-    category: 'cones',
-    photo: 'biscoffCone',
-    price: 7.5,
-    rating: 4.6,
-    reviews: 402,
-    minutes: 6,
-    calories: 420,
-    description: 'A fresh waffle cone filled with vanilla soft serve and drizzled with melted Biscoff biscuit spread.',
-    diet: ['vegetarian'],
-    extras: [
-      { id: 'extra-scoop', label: 'Extra scoop', price: 2 },
-      { id: 'chocolate', label: 'Chocolate sauce', price: 0.75 },
-    ],
-  },
-  {
-    slug: 'chicken-and-waffles',
-    name: 'Chicken & Waffles',
-    category: 'savory',
-    photo: 'chickenWaffles',
-    price: 13.5,
-    rating: 4.9,
-    reviews: 820,
-    minutes: 18,
-    calories: 780,
-    description: 'Buttermilk fried chicken thighs on a Belgian waffle with maple syrup, a dusting of chive and a hit of hot honey.',
-    diet: ['spicy'],
-    popular: true,
-    sizes: [
-      { id: 'two', label: '2 pieces', price: 0 },
-      { id: 'three', label: '3 pieces', price: 3.5 },
-    ],
-    extras: [
-      { id: 'honey', label: 'Hot honey', price: 0.75 },
-      { id: 'gravy', label: 'Peppered gravy', price: 1.25 },
-      { id: 'slaw', label: 'Buttermilk slaw', price: 1.5 },
-    ],
-  },
-  {
-    slug: 'bacon-maple-waffle',
-    name: 'Bacon & Maple Waffle',
-    category: 'savory',
-    photo: 'baconWaffle',
-    price: 11.95,
-    rating: 4.7,
-    reviews: 390,
-    minutes: 12,
-    calories: 690,
-    description: 'A crisp Belgian waffle with three strips of smoked bacon and a generous pour of maple syrup.',
-    diet: [],
-    extras: [
-      { id: 'egg', label: 'Fried egg', price: 1.5 },
-      { id: 'cheese', label: 'Melted cheddar', price: 1 },
-      { id: 'maple', label: 'Extra maple syrup', price: 0.5 },
-    ],
-  },
-  {
-    slug: 'triple-chocolate-waffle',
-    name: 'Triple Chocolate Waffle',
-    category: 'treats',
-    photo: 'chocolateWaffle',
-    price: 10.5,
-    rating: 4.8,
-    reviews: 689,
-    minutes: 12,
-    calories: 620,
-    description: 'Cocoa waffle with a scoop of vanilla ice cream, hot chocolate sauce and dark chocolate shavings.',
-    diet: ['vegetarian'],
-    popular: true,
-    sizes: stackSizes,
-    extras: waffleToppings.filter((e) => e.id !== 'chocolate'),
-  },
-  {
-    slug: 'cinnamon-sugar-waffle',
-    name: 'Cinnamon Sugar Waffle',
-    category: 'treats',
-    photo: 'cinnamonWaffle',
-    price: 7.95,
-    rating: 4.5,
-    reviews: 341,
-    minutes: 10,
-    calories: 470,
-    description: 'Waffle quarters tossed in cinnamon sugar while still hot, served with a pot of melted chocolate for dipping.',
-    diet: ['vegetarian'],
-    sizes: stackSizes,
-    extras: [
-      { id: 'caramel', label: 'Salted caramel dip', price: 1 },
-      { id: 'cream', label: 'Whipped cream', price: 0.75 },
-    ],
-  },
-  {
     slug: 'salted-caramel-shake',
     name: 'Salted Caramel Shake',
-    category: 'drinks',
+    category: 'shakes',
     photo: 'caramelShake',
     price: 5.5,
     rating: 4.7,
@@ -484,9 +366,65 @@ export const MENU: Dish[] = [
     sizes: cupSizes,
   },
   {
+    slug: 'chocolate-thick-shake',
+    name: 'Chocolate Thick Shake',
+    category: 'shakes',
+    photo: 'caramelShake',
+    price: 5.95,
+    rating: 4.8,
+    reviews: 342,
+    minutes: 5,
+    calories: 510,
+    description: 'Rich Belgian chocolate blended thick with vanilla ice cream, topped with whipped cream and chocolate curls.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'strawberry-thick-shake',
+    name: 'Strawberry Thick Shake',
+    category: 'shakes',
+    photo: 'caramelShake',
+    price: 5.5,
+    rating: 4.6,
+    reviews: 275,
+    minutes: 5,
+    calories: 460,
+    description: 'Fresh strawberries blended with vanilla ice cream into a thick, creamy shake finished with strawberry drizzle.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'oreo-thick-shake',
+    name: 'Oreo Thick Shake',
+    category: 'shakes',
+    photo: 'caramelShake',
+    price: 6.25,
+    rating: 4.9,
+    reviews: 410,
+    minutes: 5,
+    calories: 540,
+    description: 'Crushed Oreo cookies blended with vanilla ice cream, topped with whipped cream and a whole cookie.',
+    diet: ['vegetarian'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'mango-thick-shake',
+    name: 'Mango Thick Shake',
+    category: 'shakes',
+    photo: 'caramelShake',
+    price: 5.95,
+    rating: 4.7,
+    reviews: 318,
+    minutes: 5,
+    calories: 430,
+    description: 'Ripe alphonso mango blended with milk and a scoop of vanilla ice cream, finished with mango coulis.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
     slug: 'maple-iced-latte',
     name: 'Maple Iced Latte',
-    category: 'drinks',
+    category: 'cold-coffee',
     photo: 'mapleLatte',
     price: 4.95,
     rating: 4.5,
@@ -494,6 +432,62 @@ export const MENU: Dish[] = [
     minutes: 5,
     calories: 180,
     description: 'Double espresso shaken with maple syrup and milk over ice, finished with a light dusting of cinnamon.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'classic-cold-coffee',
+    name: 'Classic Cold Coffee',
+    category: 'cold-coffee',
+    photo: 'mapleLatte',
+    price: 4.5,
+    rating: 4.6,
+    reviews: 386,
+    minutes: 4,
+    calories: 160,
+    description: 'Chilled double-shot espresso with cold milk and a touch of sugar, served over ice. Simple and refreshing.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'hazelnut-cold-coffee',
+    name: 'Hazelnut Cold Coffee',
+    category: 'cold-coffee',
+    photo: 'mapleLatte',
+    price: 5.25,
+    rating: 4.7,
+    reviews: 263,
+    minutes: 5,
+    calories: 210,
+    description: 'Cold brew coffee infused with roasted hazelnut syrup, blended with milk and served over crushed ice.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'mocha-cold-coffee',
+    name: 'Mocha Cold Coffee',
+    category: 'cold-coffee',
+    photo: 'mapleLatte',
+    price: 5.5,
+    rating: 4.8,
+    reviews: 329,
+    minutes: 5,
+    calories: 250,
+    description: 'Espresso blended with Belgian chocolate and cold milk, topped with whipped cream and cocoa powder.',
+    diet: ['vegetarian', 'gluten-free'],
+    sizes: cupSizes,
+  },
+  {
+    slug: 'vanilla-cold-coffee',
+    name: 'Vanilla Cold Coffee',
+    category: 'cold-coffee',
+    photo: 'mapleLatte',
+    price: 4.95,
+    rating: 4.5,
+    reviews: 198,
+    minutes: 4,
+    calories: 190,
+    description: 'Smooth cold brew with vanilla bean syrup, milk and ice, finished with a swirl of vanilla cream.',
     diet: ['vegetarian', 'gluten-free'],
     sizes: cupSizes,
   },
@@ -508,8 +502,8 @@ export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id)
 export const HERO = {
   titleAccent: 'Golden',
   title: 'Waffles & Pancakes',
-  body: 'Waffles pressed to order and pancakes flipped to order, then sent out with the toppings you actually want. Breakfast, brunch or a late-night stack, it reaches you warm.',
-  cta: 'Order now',
+  body: 'Waffles pressed to order and pancakes flipped to order, then topped with the flavors you actually want. Breakfast, brunch or a late-night stack, always served warm.',
+  cta: 'Explore menu',
   quote: 'The crispest waffles I have had delivered. Still warm, and the strawberries were perfect.',
   customers: '1,200+ happy brunch fans',
   rating: 4.9,
@@ -517,17 +511,17 @@ export const HERO = {
 
 export const PROMOS = {
   fresh: { eyebrow: 'Fresh from the iron', title: 'Warm waffles, any hour', upTo: 40, cta: 'Order now', to: '/menu?category=belgian' },
-  pancakes: { eyebrow: 'Stacked high', title: 'Fluffy pancake stacks', upTo: 50, cta: 'Order now', to: '/menu?category=pancakes' },
+  pancakes: { eyebrow: 'Stacked high', title: 'Mini pancake cups', upTo: 50, cta: 'Order now', to: '/menu?category=mini' },
   waffles: { title: 'Golden waffle stacks', upTo: 30, ribbons: ['Limited time offer', 'Special discount'], cta: 'Order now', to: '/menu?category=belgian' },
 }
 
 export const TOP_PICKS = [
   'classic-belgian-waffle',
-  'buttermilk-pancake-stack',
-  'chicken-and-waffles',
-  'waffle-cone-sundae',
   'strawberry-cream-waffle',
-  'triple-chocolate-waffle',
+  'mh-nutella-luxe',
+  'mh-royal-pancake',
+  'salted-caramel-shake',
+  'mh-maple-classic',
 ]
 
 export const CATEGORY_BAND = {
@@ -545,9 +539,9 @@ export interface Deal {
 
 export const FLASH_DEALS: Deal[] = [
   { slug: 'strawberry-cream-waffle', off: 45, cycleHours: 2 },
-  { slug: 'blueberry-pancake-stack', off: 40, cycleHours: 3 },
-  { slug: 'chicken-and-waffles', off: 50, cycleHours: 1 },
-  { slug: 'waffle-cone-sundae', off: 30, cycleHours: 5 },
+  { slug: 'mh-nutella-luxe', off: 40, cycleHours: 3 },
+  { slug: 'classic-belgian-waffle', off: 50, cycleHours: 1 },
+  { slug: 'salted-caramel-shake', off: 30, cycleHours: 5 },
   { slug: 'mh-royal-pancake', off: 35, cycleHours: 3 },
 ]
 
@@ -558,10 +552,8 @@ export const STEPS = [
 ]
 
 export const STATS = [
-  { value: '22 min', label: 'average delivery' },
-  { value: '4.9', label: 'average rating' },
-  { value: '1,200+', label: 'orders a week' },
-  { value: '21', label: 'waffle and pancake dishes' },
+  { value: String(MENU.length), label: 'menu favourites' },
+  { value: String(CATEGORIES.length), label: 'signature categories' },
 ]
 
 // ---------------------------------------------------------------------------
@@ -598,45 +590,51 @@ export interface Review {
 
 export const REVIEWS: Review[] = [
   { name: 'Priya S.', avatar: 0, rating: 5, date: '2026-11-02', dish: 'classic-belgian-waffle', body: 'Crisp on the outside and still soft in the middle after the ride over. The double stack is dangerous. Already ordered again.' },
-  { name: 'Marcus T.', avatar: 1, rating: 5, date: '2026-10-29', dish: 'buttermilk-pancake-stack', body: 'Proper fluffy pancakes, not the flat ones you get everywhere else. My kids now ask for Waffly every Sunday.' },
-  { name: 'Lena K.', avatar: 2, rating: 4, date: '2026-10-24', dish: 'blueberry-pancake-stack', body: 'The compote is properly tart instead of syrup-sweet. Generous portion, and the cream arrives on the side so nothing goes soggy.' },
-  { name: 'Diego R.', avatar: 3, rating: 5, date: '2026-10-21', dish: 'chicken-and-waffles', body: 'Crispy chicken, real maple syrup and that hot honey. Best savory waffle in the city, no contest.' },
-  { name: 'Hannah W.', avatar: 4, rating: 5, date: '2026-10-17', dish: 'triple-chocolate-waffle', body: 'Ordered one to share. Did not share. The cocoa waffle is rich without being heavy and the ice cream survived the trip.' },
-  { name: 'Sam O.', avatar: 5, rating: 4, date: '2026-10-12', dish: 'waffle-cone-sundae', body: 'The cone stayed crisp all the way home, which I did not expect. Strawberry scoop is the one to get.' },
+  { name: 'Marcus T.', avatar: 1, rating: 5, date: '2026-10-29', dish: 'mh-nutella-luxe', body: 'The Nutella is warm and generous, and the hazelnut on top is a nice touch. My kids now ask for TheSweetStory every Sunday.' },
+  { name: 'Lena K.', avatar: 2, rating: 4, date: '2026-10-24', dish: 'mh-royal-pancake', body: 'The signature mini pancake stack is worth every penny. Berries, cream, caramel and that chocolate crown — perfection.' },
+  { name: 'Diego R.', avatar: 3, rating: 5, date: '2026-10-21', dish: 'strawberry-cream-waffle', body: 'The strawberry compote is properly homemade, not that artificial stuff. Whipped cream arrives on the side so nothing goes soggy.' },
+  { name: 'Hannah W.', avatar: 4, rating: 5, date: '2026-10-17', dish: 'red-velvet-waffle', body: 'Red velvet waffle with cream cheese drizzle is the one to get. Rich without being heavy, and the velvet crumb is a great finishing touch.' },
+  { name: 'Sam O.', avatar: 5, rating: 4, date: '2026-10-12', dish: 'salted-caramel-shake', body: 'Thick, creamy and the salted caramel hits just right. Arrived cold and perfectly blended. Will order again.' },
 ]
 
 // ---------------------------------------------------------------------------
 // About
 
 export const ABOUT = {
-  title: 'Golden waffles, without the shortcuts',
-  lead: 'Waffly started with one cast-iron waffle iron, a market stall and a queue down the block. We still mix every batter fresh each morning and pour it to order.',
+  title: 'Sweet moments, made with care',
+  lead: 'TheSweetStory is a dessert spot in Sector 52, Noida, serving Belgian waffles, mini pancakes, thick shakes and chilled coffee.',
   body: [
-    'A waffle is only as good as the batter it came from. Ours rests overnight, so the crumb stays light and the pockets hold the syrup instead of letting it run off.',
-    'Pancakes are cooked on a flat top in small batches, timed so they leave the pass while still steaming. Packaging is compostable and every order is sealed at the pass.',
+    'We bring familiar favourites and playful toppings together in a menu made for a little pause in your day. From crisp waffles and soft mini pancakes to creamy shakes and chilled coffee, there is something for every kind of sweet craving.',
+    'Whether you are catching up with friends or treating yourself, we want every visit to feel welcoming, relaxed and worth remembering.',
   ],
   values: [
-    { title: 'Batter made daily', body: 'Fresh buttermilk, real butter and vanilla, mixed in house every morning.' },
-    { title: 'Warm on arrival', body: 'Vented waffle boxes and a 5 km delivery radius keep every stack crisp.' },
-    { title: 'Fair to riders', body: 'Hourly pay, sick pay and e-bikes for every rider on the team.' },
+    { title: 'Freshly made favourites', body: 'Our waffles and pancakes are prepared to order and finished with toppings chosen to complement every bite.' },
+    { title: 'Flavours to come back to', body: 'Classic favourites sit alongside chocolatey, fruity and caramel-rich combinations, so there is always something to enjoy.' },
+    { title: 'A welcoming place to pause', body: 'Visit us in Sector 52 for a relaxed dessert break, a catch-up with friends or a sweet finish to your day.' },
   ],
-  contactTopics: ['An order I placed', 'Catering and large orders', 'Partnerships', 'Something else'],
+  contactTopics: ['Menu and ingredients', 'Visiting TheSweetStory', 'Brand collaborations', 'General enquiry'],
 }
 
 export const NAV = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About us' },
   { to: '/menu', label: 'Menu & flavors' },
-  { to: '/offers', label: 'Offers' },
+  { to: '/location', label: 'Location' },
   { to: '/reviews', label: 'Reviews' },
 ]
 
 export const FOOTER = {
-  blurb: 'Golden waffles and fluffy pancakes, made fresh in San Francisco and delivered warm in about 25 minutes, or ready to collect.',
+  blurb: 'A little sweetness in every story. Explore golden waffles, mini pancakes, thick shakes and chilled coffee.',
   columns: [
-    { title: 'Order', links: [{ to: '/menu', label: 'Full menu' }, { to: '/offers', label: 'Offers and codes' }, { to: '/orders', label: 'Track an order' }] },
-    { title: 'Waffly', links: [{ to: '/about', label: 'About us' }, { to: '/reviews', label: 'Reviews' }, { to: '/about#contact', label: 'Contact' }] },
-    { title: 'Build', links: [{ to: '/styleguide', label: 'Style guide' }] },
+    {
+      title: 'Explore',
+      links: [
+        { to: '/menu', label: 'Full menu' },
+        { to: '/about', label: 'About us' },
+        { to: '/location', label: 'Location & hours' },
+        { to: '/reviews', label: 'Reviews' },
+      ],
+    },
   ],
-  newsletter: { title: 'Deals in your inbox', body: 'One email a week with new stacks and the best codes. Unsubscribe any time.' },
+  newsletter: { title: 'Deals in your inbox', body: 'One email a week with new stacks and seasonal specials. Unsubscribe any time.' },
 }

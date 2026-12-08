@@ -2,19 +2,16 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 
-import { CartDrawer, Footer, Nav } from './components/Layout'
+import { Footer, Nav } from './components/Layout'
 import { ToastProvider } from './components/Overlay'
 import { StoreProvider } from './lib/store'
 import { About } from './pages/About'
-import { Checkout } from './pages/Checkout'
 import { DishPage } from './pages/Dish'
 import { Home } from './pages/Home'
+import { LocationPage } from './pages/Location'
 import { MenuPage } from './pages/Menu'
 import { NotFound } from './pages/NotFound'
-import { OffersPage } from './pages/Offers'
-import { OrderTracking, Orders } from './pages/Orders'
 import { ReviewsPage } from './pages/Reviews'
-import { Styleguide } from './pages/Styleguide'
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -48,13 +45,9 @@ function Pages() {
           <Route index element={<Home />} />
           <Route path="menu" element={<MenuPage />} />
           <Route path="menu/:slug" element={<DishPage />} />
-          <Route path="offers" element={<OffersPage />} />
-          <Route path="checkout" element={<Checkout />} />
-          <Route path="orders" element={<Orders />} />
-          <Route path="orders/:reference" element={<OrderTracking />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="about" element={<About />} />
-          <Route path="styleguide" element={<Styleguide />} />
+          <Route path="location" element={<LocationPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.main>
@@ -72,7 +65,6 @@ export function App() {
             <Nav />
             <Pages />
             <Footer />
-            <CartDrawer />
           </ToastProvider>
         </StoreProvider>
       </BrowserRouter>

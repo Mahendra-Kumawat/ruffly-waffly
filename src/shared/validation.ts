@@ -5,18 +5,18 @@ import { ABOUT, bySlug } from '../data'
 
 export type FieldErrors = Record<string, string>
 
-export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE = /^[+()\d\s.-]{7,20}$/
 const ZIP = /^\d{5}(-\d{4})?$/
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
-export const TIPS = [0, 2, 3, 5] as const
-export const SLOTS = ['asap', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'] as const
-export const PAYMENTS = ['card', 'cash', 'wallet'] as const
-export type Payment = (typeof PAYMENTS)[number]
+const TIPS = [0, 2, 3, 5] as const
+const SLOTS = ['asap', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'] as const
+const PAYMENTS = ['card', 'cash', 'wallet'] as const
+type Payment = (typeof PAYMENTS)[number]
 
-export function validateContactDetails(input: Record<string, unknown>): FieldErrors {
+function validateContactDetails(input: Record<string, unknown>): FieldErrors {
   const errors: FieldErrors = {}
   const name = str(input.name)
   if (name.length < 2) errors.name = 'Enter your name.'
@@ -26,21 +26,12 @@ export function validateContactDetails(input: Record<string, unknown>): FieldErr
   return errors
 }
 
-export function validateAddress(input: Record<string, unknown>): FieldErrors {
+function validateAddress(input: Record<string, unknown>): FieldErrors {
   const errors: FieldErrors = {}
   if (str(input.street).length < 4) errors.street = 'Enter your street address.'
   if (str(input.city).length < 2) errors.city = 'Enter your city.'
   if (!ZIP.test(str(input.zip))) errors.zip = 'Enter a 5-digit ZIP code.'
   if (str(input.instructions).length > 200) errors.instructions = 'Keep instructions under 200 characters.'
-  return errors
-}
-
-/** Card fields are checked in the page only. The demo never sends them. */
-export function validateCard(input: Record<string, unknown>): FieldErrors {
-  const errors: FieldErrors = {}
-  if (!/^\d{16}$/.test(str(input.cardNumber).replace(/\s/g, ''))) errors.cardNumber = 'Enter the 16-digit card number.'
-  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(str(input.cardExpiry))) errors.cardExpiry = 'Use MM/YY.'
-  if (!/^\d{3,4}$/.test(str(input.cardCvc))) errors.cardCvc = '3 or 4 digits.'
   return errors
 }
 
