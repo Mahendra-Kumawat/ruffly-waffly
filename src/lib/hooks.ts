@@ -10,28 +10,6 @@ export function useDocumentTitle(title: string) {
   }, [title])
 }
 
-/** Re-renders every `ms` milliseconds and returns the current time. */
-export function useNow(ms = 1000) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), ms)
-    return () => window.clearInterval(t)
-  }, [ms])
-  return now
-}
-
-/** Seconds left in a repeating cycle, so demo deals always have a live timer. */
-export function cycleRemaining(cycleHours: number, now: number, offsetSeconds = 0) {
-  const cycle = cycleHours * 3600
-  const t = Math.floor(now / 1000) + offsetSeconds
-  return cycle - (t % cycle)
-}
-
-export function splitTime(seconds: number) {
-  const s = Math.max(0, Math.floor(seconds))
-  return { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 }
-}
-
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**

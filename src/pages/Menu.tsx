@@ -1,191 +1,189 @@
-import { Heart, RotateCcw, Search, SearchX, WifiOff } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { Button } from '../components/Button'
-import { DishCard } from '../components/Cards'
-import { Chip, DishCardSkeleton, EmptyState, Photo } from '../components/Display'
-import { Select } from '../components/Form'
 import { PageHeader } from '../components/Layout'
-import { CATEGORIES, DIET_LABELS, MENU, type DietTag } from '../data'
-import { useDocumentTitle } from '../lib/hooks'
-import { useStore } from '../lib/store'
-import { basePrice } from '../shared/pricing'
+import { cx, useDocumentTitle } from '../lib/hooks'
+import { PRODUCTS } from '../products'
 
-const SORTS = [
-  { value: 'popular', label: 'Most popular' },
-  { value: 'rating', label: 'Top rated' },
-  { value: 'price-asc', label: 'Price: low to high' },
-  { value: 'price-desc', label: 'Price: high to low' },
-  { value: 'fastest', label: 'Fastest' },
+type Product = { name: string; image: string; price: number }
+
+const SECTIONS: {
+  id: string
+  title: string
+  description: string
+  items: readonly Product[]
+}[] = [
+  {
+    id: 'classic',
+    title: 'Classic base',
+    description:
+      'Golden Belgian-style waffles folded around rich fillings, from smooth Nutella to crunchy Lotus Biscoff.',
+    items: PRODUCTS.classicBase,
+  },
+  {
+    id: 'chocolate',
+    title: 'Chocolate base',
+    description:
+      'Dark cocoa waffles for chocolate lovers, layered with milk, dark and white chocolate, nuts and more.',
+    items: PRODUCTS.chocolateBase,
+  },
+  {
+    id: 'red-velvet',
+    title: 'Red velvet base',
+    description: 'A soft red velvet waffle sandwiched with cream.',
+    items: PRODUCTS.redValvetBase,
+  },
 ]
 
-/** Checks the menu is being served; the dishes themselves ship with the page. */
-function useMenuStatus() {
-  const [status, setStatus] = useState<'loading' | 'ready' | 'offline'>('loading')
-  useEffect(() => {
-    let live = true
-    fetch('/api/menu')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(() => live && setStatus('ready'))
-      .catch(() => live && setStatus('offline'))
-    return () => {
-      live = false
-    }
-  }, [])
-  return status
+const COMING_SOON_CATEGORIES = [
+  { id: 'pancakes', title: 'Pancakes' },
+  { id: 'shakes', title: 'Shakes' },
+  { id: 'cheesecakes', title: 'Cheesecakes' },
+]
+const CATEGORY_OPTIONS = [
+  { id: 'all', title: 'All' },
+  { id: 'waffles', title: 'Waffles' },
+  ...COMING_SOON_CATEGORIES,
+]
+const CATEGORY_IMAGES: Record<string, { src: string; alt: string }> = {
+  waffles: { src: '/category/waffle_category.webp', alt: 'Waffle category' },
+  pancakes: { src: '/category/pancake_category.webp', alt: 'Pancake category' },
+  shakes: { src: '/image/milkshake_transparent.webp', alt: 'Milkshake category' },
+  cheesecakes: { src: '/category/chesecake_category.webp', alt: 'Cheesecake category' },
+}
+
+function ProductCard({ product }: { product: Product }) {
+  return (
+    <li className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-card)] ring-1 ring-line transition hover:shadow-[var(--shadow-float)]">
+      <div className="aspect-[4/3] overflow-hidden bg-card">
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+        <h3 className="text-lg leading-snug font-semibold text-ink">{product.name}</h3>
+        <p className="text-base font-medium text-rose">₹{product.price}</p>
+      </div>
+    </li>
+  )
 }
 
 export function MenuPage() {
   useDocumentTitle('Menu')
   const [params, setParams] = useSearchParams()
-  const { saved } = useStore()
-  const status = useMenuStatus()
-  const category = params.get('category') ?? 'all'
-  const q = params.get('q') ?? ''
-  const sort = params.get('sort') ?? 'popular'
-  const diet = (params.get('diet')?.split(',').filter(Boolean) ?? []) as DietTag[]
-  const onlySaved = params.get('saved') === '1'
-  const [query, setQuery] = useState(q)
+  const selectedCategory = CATEGORY_OPTIONS.find((category) => category.id === params.get('category'))?.id ?? 'all'
+  const categoryImage = CATEGORY_IMAGES[selectedCategory] ?? CATEGORY_IMAGES.waffles
+  const selectedCategoryTitle = CATEGORY_OPTIONS.find((category) => category.id === selectedCategory)?.title ?? 'Waffles'
 
-  useEffect(() => setQuery(q), [q])
-
-  const update = (patch: Record<string, string | null>) => {
+  const selectCategory = (categoryId: (typeof CATEGORY_OPTIONS)[number]['id']) => {
     const next = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(patch)) {
-      if (v === null || v === '' || (k === 'category' && v === 'all') || (k === 'sort' && v === 'popular')) next.delete(k)
-      else next.set(k, v)
-    }
-    setParams(next, { replace: true })
-  }
-
-  // Search as you type, debounced into the URL.
-  useEffect(() => {
-    if (query === q) return
-    const t = window.setTimeout(() => update({ q: query.trim() || null }), 220)
-    return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query])
-
-  const results = useMemo(() => {
-    const needle = q.trim().toLowerCase()
-    const list = MENU.filter(
-      (d) =>
-        (category === 'all' || d.category === category) &&
-        diet.every((t) => d.diet.includes(t)) &&
-        (!onlySaved || saved.includes(d.slug)) &&
-        (!needle || `${d.name} ${d.description}`.toLowerCase().includes(needle)),
-    )
-    const by: Record<string, (a: (typeof MENU)[number], b: (typeof MENU)[number]) => number> = {
-      popular: (a, b) => b.reviews - a.reviews,
-      rating: (a, b) => b.rating - a.rating,
-      'price-asc': (a, b) => basePrice(a) - basePrice(b),
-      'price-desc': (a, b) => basePrice(b) - basePrice(a),
-      fastest: (a, b) => a.minutes - b.minutes,
-    }
-    return [...list].sort(by[sort] ?? by.popular)
-  }, [category, diet, onlySaved, q, saved, sort])
-
-  const toggleDiet = (t: DietTag) => update({ diet: (diet.includes(t) ? diet.filter((x) => x !== t) : [...diet, t]).join(',') || null })
-  const filtered = category !== 'all' || diet.length > 0 || onlySaved || q
-  const reset = () => {
-    setQuery('')
-    setParams(new URLSearchParams(), { replace: true })
+    if (categoryId === 'all') next.delete('category')
+    else next.set('category', categoryId)
+    setParams(next)
   }
 
   return (
     <>
-      <PageHeader title="Menu & flavors" body="Four kitchens, crafted fresh daily. Everything is made in house today and priced with any live deals already applied.">
-        <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-8 max-w-[560px]">
-          <label htmlFor="menu-search" className="sr-only">
-            Search the menu
-          </label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted" aria-hidden />
-            <input
-              id="menu-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search waffles, mini pancakes, shakes..."
-              className="round h-14 w-full rounded-full bg-white pr-5 pl-13 text-[16px] text-ink placeholder:text-muted focus:outline-3 focus:outline-candy"
+      <PageHeader
+        title={
+          <>
+            Our <span className="text-candy">menu</span>
+          </>
+        }
+        body="Waffle sandwiches made to order, with more sweet favorites coming soon."
+        media={
+          <figure className="overflow-hidden rounded-[var(--radius-lg)] border border-white/20 bg-white shadow-[var(--shadow-float)]">
+            <img
+              key={categoryImage.src}
+              src={categoryImage.src}
+              alt={categoryImage.alt}
+              className="aspect-[4/3] w-full object-cover"
             />
-          </div>
-        </form>
+            <figcaption className="p-5 text-ink">
+              <p className="text-[13px] font-semibold tracking-[0.12em] text-rose uppercase">Now browsing</p>
+              <h2 className="mt-2 text-[24px] font-semibold text-berry">{selectedCategoryTitle === 'All' ? 'Waffles' : selectedCategoryTitle}</h2>
+            </figcaption>
+          </figure>
+        }
+      >
+        <nav aria-label="Menu categories" className="mt-8 flex flex-wrap gap-3">
+          {CATEGORY_OPTIONS.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              aria-pressed={selectedCategory === category.id}
+              onClick={() => selectCategory(category.id)}
+              className={cx(
+                'round inline-flex min-h-10 items-center rounded-full border px-5 text-[14px] font-medium transition-colors',
+                selectedCategory === category.id
+                  ? 'border-candy bg-candy font-semibold text-ink hov:bg-candy-2'
+                  : 'border-white/35 text-white hov:bg-white/10',
+              )}
+            >
+              {category.title}
+            </button>
+          ))}
+        </nav>
       </PageHeader>
 
-      <div className="sticky top-[84px] z-30 border-b bg-white/95 backdrop-blur">
-        <div className="container-page no-scrollbar flex gap-2 overflow-x-auto py-3" role="group" aria-label="Categories">
-          <Chip selected={category === 'all'} onClick={() => update({ category: 'all' })}>
-            All dishes
-          </Chip>
-          {CATEGORIES.map((c) => (
-            <Chip key={c.id} selected={category === c.id} onClick={() => update({ category: c.id })} icon={<Photo name={c.photo} alt="" className="size-6" />}>
-              {c.name}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      <section className="container-page pt-8 pb-24" aria-label="Dishes">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0" role="group" aria-label="Dietary filters">
-            {(Object.keys(DIET_LABELS) as DietTag[]).map((t) => (
-              <Chip key={t} selected={diet.includes(t)} onClick={() => toggleDiet(t)}>
-                {DIET_LABELS[t]}
-              </Chip>
-            ))}
-            <Chip selected={onlySaved} onClick={() => update({ saved: onlySaved ? null : '1' })} icon={<Heart className="size-4" fill={onlySaved ? 'currentColor' : 'none'} aria-hidden />}>
-              Saved ({saved.length})
-            </Chip>
-          </div>
-          <div className="flex items-center gap-3">
-            <p className="text-[14px] whitespace-nowrap text-muted" aria-live="polite">
-              {results.length} dish{results.length === 1 ? '' : 'es'}
-            </p>
-            <label htmlFor="menu-sort" className="sr-only">
-              Sort by
-            </label>
-            <div className="w-[210px]">
-              <Select id="menu-sort" value={sort} onChange={(e) => update({ sort: e.target.value })}>
-                {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </Select>
+      <div className="container-page space-y-16 py-14 lg:py-20">
+        {(selectedCategory === 'all' || selectedCategory === 'waffles') && (
+          <section id="waffles" aria-labelledby="waffles-title" className="scroll-mt-24">
+            <div className="mb-8 max-w-2xl">
+              <h2 id="waffles-title" className="text-3xl font-bold text-berry">
+                Waffles
+              </h2>
+              <p className="mt-2 leading-relaxed text-muted">
+                Choose from classic fillings, chocolate favorites, and red velvet waffles.
+              </p>
             </div>
-          </div>
-        </div>
-
-        {status === 'offline' && (
-          <p role="status" className="mt-6 flex items-center gap-2 rounded-[var(--radius-sm)] bg-candy-soft px-4 py-3 text-[14px]">
-            <WifiOff className="size-4" aria-hidden />
-            We could not reach the kitchen just now. You can still browse the full menu offline.
-          </p>
+            <nav aria-label="Waffle bases" className="mb-8 flex flex-wrap gap-3">
+              {SECTIONS.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  className="round inline-flex min-h-10 items-center rounded-full border border-line bg-white px-5 text-[14px] font-medium text-berry transition-colors hov:bg-blush-soft"
+                >
+                  {section.title}
+                </a>
+              ))}
+            </nav>
+            <div className="space-y-14">
+              {SECTIONS.map((section) => (
+                <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="scroll-mt-24">
+                  <div className="mb-6 max-w-2xl">
+                    <h3 id={`${section.id}-title`} className="text-2xl font-bold text-berry">
+                      {section.title}
+                    </h3>
+                    <p className="mt-2 leading-relaxed text-muted">{section.description}</p>
+                  </div>
+                  <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {section.items.map((product) => (
+                      <ProductCard key={product.name} product={product} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </section>
         )}
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
-          {status === 'loading'
-            ? Array.from({ length: 6 }, (_, i) => <DishCardSkeleton key={i} />)
-            : results.map((d) => <DishCard key={d.slug} dish={d} saveable />)}
-        </div>
-
-        {status !== 'loading' && results.length === 0 && (
-          <EmptyState
-            icon={onlySaved && !saved.length ? <Heart aria-hidden /> : <SearchX aria-hidden />}
-            title={onlySaved && !saved.length ? 'No saved dishes yet' : 'Nothing matches that'}
-            body={onlySaved && !saved.length ? 'Tap the heart on any dish to keep it here for next time.' : 'Try a different search or clear the filters to see the whole menu.'}
-            action={
-              filtered ? (
-                <Button variant="rose" icon={<RotateCcw className="size-4" aria-hidden />} onClick={reset}>
-                  Clear filters
-                </Button>
-              ) : undefined
-            }
-          />
+        {COMING_SOON_CATEGORIES.filter((category) => selectedCategory === 'all' || selectedCategory === category.id).map(
+          (category) => (
+            <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`} className="scroll-mt-24">
+              <h2 id={`${category.id}-title`} className="text-3xl font-bold text-berry">
+                {category.title}
+              </h2>
+              <div className="mt-5 rounded-[var(--radius-md)] border border-line bg-card px-6 py-10 text-center shadow-[var(--shadow-card)]">
+                <p className="text-xl font-semibold text-berry">Coming soon</p>
+                <p className="mt-2 leading-relaxed text-muted">We’re preparing this category. Check back soon.</p>
+              </div>
+            </section>
+          ),
         )}
-      </section>
+      </div>
     </>
   )
 }

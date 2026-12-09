@@ -6,45 +6,6 @@ import { createPortal } from 'react-dom'
 import { cx, useFocusTrap } from '../lib/hooks'
 import { IconButton } from './Button'
 
-export function Modal({ open, onClose, title, children, footer, size = 'md' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; size?: 'md' | 'lg' }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useFocusTrap(ref, open, onClose)
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-          <motion.div className="absolute inset-0 bg-scrim/55 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <motion.div
-            ref={ref}
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            tabIndex={-1}
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className={cx(
-              'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-white shadow-[var(--shadow-float)] outline-none sm:rounded-[var(--radius-lg)]',
-              size === 'md' ? 'sm:max-w-[520px]' : 'sm:max-w-[760px]',
-            )}
-          >
-            <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-3">
-              <h2 className="text-[20px] font-semibold">{title}</h2>
-              <IconButton tone="card" size="sm" aria-label="Close" onClick={onClose}>
-                <X aria-hidden />
-              </IconButton>
-            </div>
-            <div className="overflow-y-auto px-6 pb-6">{children}</div>
-            {footer && <div className="border-t px-6 py-4">{footer}</div>}
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
-    document.body,
-  )
-}
-
 export function Drawer({ open, onClose, title, children, footer, side = 'right' }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; side?: 'right' | 'left' }) {
   const ref = useRef<HTMLDivElement>(null)
   useFocusTrap(ref, open, onClose)
@@ -127,13 +88,3 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export const useToast = () => useContext(ToastContext)
-
-/** A static toast for the style guide. */
-export function ToastPreview({ children }: { children: ReactNode }) {
-  return (
-    <div className="on-dark flex min-h-12 w-fit items-center gap-3 rounded-full bg-berry py-2 pr-4 pl-4 text-[14px] text-white shadow-[var(--shadow-float)]">
-      <CircleCheck className="size-4 text-candy" aria-hidden />
-      {children}
-    </div>
-  )
-}

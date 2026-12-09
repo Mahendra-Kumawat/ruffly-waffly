@@ -1,10 +1,9 @@
-import { Clock, Flame, Minus, Plus, Star } from 'lucide-react'
+import { Clock, Star } from 'lucide-react'
 import { motion, useSpring } from 'motion/react'
 import { useId, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
 
 import { AVATARS, PHOTOS, type PhotoKey } from '../data'
-import { cx, splitTime, useReducedMotion } from '../lib/hooks'
+import { cx, useReducedMotion } from '../lib/hooks'
 
 // ---------------------------------------------------------------------------
 // Logo
@@ -14,7 +13,7 @@ export function Logo({ className }: { className?: string }) {
     <span className={cx('inline-flex items-center gap-2 text-white sm:gap-3', className)}>
       <img src="/logo/thesweetstory_logo.webp" alt="" aria-hidden className="size-14 shrink-0 rounded-full object-contain sm:size-[68px]" />
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="whitespace-nowrap font-serif text-[20px] leading-none font-bold tracking-[-0.06em] sm:text-[24px]">
+        <span className="whitespace-nowrap text-[20px] leading-none font-bold tracking-[-0.06em] sm:text-[24px]">
           <span className="text-candy">The</span>
           <span className="italic">SweetStory</span>
         </span>
@@ -55,7 +54,6 @@ export function Tilt3D({ children, className, maxTilt = 6 }: { children: ReactNo
     </motion.div>
   )
 }
-
 // ---------------------------------------------------------------------------
 // Photo: every image goes through PHOTOS in data.ts
 
@@ -82,7 +80,6 @@ export function Avatar({ index, className }: { index: number; className?: string
 // Badge
 
 export type BadgeTone = 'candy' | 'rose' | 'blush' | 'coral' | 'neutral' | 'berry'
-export const BADGE_TONES: BadgeTone[] = ['candy', 'rose', 'blush', 'coral', 'neutral', 'berry']
 
 export function Badge({ tone = 'candy', children, className }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
   return (
@@ -192,82 +189,6 @@ export function DishMeta({ minutes, calories, className }: { minutes: number; ca
 }
 
 // ---------------------------------------------------------------------------
-// Quantity stepper
-
-export function QtyStepper({
-  value,
-  onChange,
-  min = 1,
-  max = 20,
-  size = 'md',
-  label = 'Quantity',
-  force,
-  disabled,
-}: {
-  value: number
-  onChange: (v: number) => void
-  min?: number
-  max?: number
-  size?: 'sm' | 'md'
-  label?: string
-  force?: string
-  disabled?: boolean
-}) {
-  const btn = cx(
-    'round inline-flex items-center justify-center rounded-full text-ink transition-colors hov:bg-card-2 disabled:opacity-35 disabled:pointer-events-none',
-    size === 'sm' ? 'size-10 [&_svg]:size-3.5' : 'size-11 [&_svg]:size-4',
-  )
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      data-force={force}
-      className={cx('round inline-flex items-center rounded-full border border-line-strong bg-white', disabled && 'opacity-50')}
-    >
-      <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={disabled || value <= min} aria-label={`Decrease ${label.toLowerCase()}`}>
-        <Minus aria-hidden />
-      </button>
-      <span className={cx('text-center font-medium tabular-nums', size === 'sm' ? 'w-6 text-[13px]' : 'w-8 text-[15px]')} aria-live="polite">
-        {value}
-      </span>
-      <button type="button" className={btn} onClick={() => onChange(value + 1)} disabled={disabled || value >= max} aria-label={`Increase ${label.toLowerCase()}`}>
-        <Plus aria-hidden />
-      </button>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Countdown boxes: 01 : 45 : 32
-
-export function Countdown({ seconds, size = 'sm', tone = 'card' }: { seconds: number; size?: 'sm' | 'md'; tone?: 'card' | 'white' }) {
-  const { h, m, s } = splitTime(seconds)
-  const ended = seconds <= 0
-  const box = cx(
-    'inline-flex items-center justify-center rounded-[8px] font-medium tabular-nums',
-    size === 'sm' ? 'h-7 min-w-7 px-1 text-[12px]' : 'h-10 min-w-10 px-1.5 text-[15px]',
-    tone === 'card' ? 'bg-card text-ink' : 'bg-white text-ink',
-  )
-  if (ended) return <span className="text-[13px] font-medium text-coral-ink">Deal ended</span>
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return (
-    <span role="timer" aria-label={`Ends in ${h} hours ${m} minutes ${s} seconds`} className="inline-flex items-center gap-1 text-muted">
-      <span className={box} aria-hidden>
-        {pad(h)}
-      </span>
-      <span aria-hidden>:</span>
-      <span className={box} aria-hidden>
-        {pad(m)}
-      </span>
-      <span aria-hidden>:</span>
-      <span className={box} aria-hidden>
-        {pad(s)}
-      </span>
-    </span>
-  )
-}
-
-// ---------------------------------------------------------------------------
 // Chip (toggle filter)
 
 export function Chip({
@@ -343,7 +264,7 @@ export function SectionHeading({
 }
 
 // ---------------------------------------------------------------------------
-// Empty state, skeleton
+// Empty state
 
 export function EmptyState({ icon, title, body, action, tone = 'card' }: { icon?: ReactNode; title: string; body?: string; action?: ReactNode; tone?: 'card' | 'plain' }) {
   return (
@@ -352,21 +273,6 @@ export function EmptyState({ icon, title, body, action, tone = 'card' }: { icon?
       <h3 className="text-[20px] font-semibold">{title}</h3>
       {body && <p className="max-w-[360px] text-[15px] text-muted">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
-    </div>
-  )
-}
-
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('skeleton rounded-[var(--radius-sm)]', className)} aria-hidden />
-}
-
-export function DishCardSkeleton() {
-  return (
-    <div className="rounded-[var(--radius-md)] bg-card p-5" aria-hidden>
-      <Skeleton className="mx-auto mb-4 aspect-[4/3] w-3/4 rounded-full bg-card-2" />
-      <Skeleton className="mb-2 h-5 w-2/3 bg-white" />
-      <Skeleton className="mb-4 h-4 w-1/3 bg-white" />
-      <Skeleton className="h-6 w-1/4 bg-white" />
     </div>
   )
 }
@@ -385,34 +291,5 @@ export function Reveal({ children, delay = 0, className, y = 18 }: { children: R
     >
       {children}
     </motion.div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// "Order now" pill with a flame, as on the promo cards
-
-export function OrderNowLink({ to, children, className, force }: { to: string; children: ReactNode; className?: string; force?: string }) {
-  return (
-    <Link
-      to={to}
-      data-force={force}
-      className={cx(
-        'round group/pill inline-flex h-11 items-center gap-2 rounded-full bg-white pr-3 pl-5 text-[14px] font-medium text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.35)] transition-[transform,background-color] duration-[var(--duration-fast)] hov:bg-card prs:scale-[0.97]',
-        className,
-      )}
-    >
-      {children}
-      <Flame className="size-5 text-coral group-hover/pill:animate-wiggle" fill="var(--color-candy)" aria-hidden />
-    </Link>
-  )
-}
-
-/** A key-value row used in summaries. */
-export function Row({ label, value, strong, tone, className }: { label: ReactNode; value: ReactNode; strong?: boolean; tone?: 'discount'; className?: string }) {
-  return (
-    <div className={cx('flex items-baseline justify-between gap-4', strong ? 'text-[18px] font-semibold' : 'text-[15px]', className)}>
-      <dt className={strong ? '' : 'text-muted'}>{label}</dt>
-      <dd className={cx('tabular-nums', tone === 'discount' && 'font-medium text-rose')}>{value}</dd>
-    </div>
   )
 }

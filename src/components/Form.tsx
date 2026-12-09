@@ -180,38 +180,3 @@ export function CheckRow({ checked, onChange, label, aside, disabled }: { checke
     </label>
   )
 }
-
-/** Segmented control (single choice, compact). */
-export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="round inline-flex rounded-full bg-card p-1">
-      {options.map((o) => {
-        const active = o.value === value
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e) => {
-              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-              e.preventDefault()
-              const i = options.findIndex((x) => x.value === value)
-              const next = options[(i + (e.key === 'ArrowRight' ? 1 : options.length - 1)) % options.length]
-              onChange(next.value)
-              ;(e.currentTarget.parentElement?.querySelectorAll('button')[options.indexOf(next)] as HTMLButtonElement | undefined)?.focus()
-            }}
-            tabIndex={active ? 0 : -1}
-            className={cx(
-              'round h-10 rounded-full px-4 text-[14px] font-medium transition-colors duration-[var(--duration-fast)]',
-              active ? 'bg-white text-ink shadow-[0_2px_8px_-2px_rgb(0_0_0/0.15)]' : 'text-muted hover:text-ink',
-            )}
-          >
-            {o.label}
-          </button>
-        )
-      })}
-    </div>
-  )
-}

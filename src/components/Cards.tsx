@@ -2,12 +2,11 @@ import { Heart } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import { MENU, PROMOS, categoryById, type Category, type Deal, type Dish, type Review } from '../data'
-import { cx, cycleRemaining, useNow } from '../lib/hooks'
+import { MENU, categoryById, type Dish, type Review } from '../data'
+import { cx } from '../lib/hooks'
 import { useStore } from '../lib/store'
 import { basePrice, dealFor, money, wasPrice } from '../shared/pricing'
-import { ButtonLink } from './Button'
-import { Avatar, Badge, Countdown, DishMeta, OrderNowLink, Photo, RatingPill, Stars, Tilt3D } from './Display'
+import { Avatar, Badge, DishMeta, Photo, RatingPill, Stars, Tilt3D } from './Display'
 
 export function Price({ dish, size = 'md' }: { dish: Dish; size?: 'sm' | 'md' | 'lg' }) {
   const was = wasPrice(dish)
@@ -45,9 +44,6 @@ export function SaveButton({ slug, name, className, force }: { slug: string; nam
   )
 }
 
-// ---------------------------------------------------------------------------
-// Dish card ("Our top picks", menu grid)
-
 export function DishCard({ dish, saveable, force }: { dish: Dish; saveable?: boolean; force?: string }) {
   const deal = dealFor(dish.slug)
   return (
@@ -80,213 +76,6 @@ export function DishCard({ dish, saveable, force }: { dish: Dish; saveable?: boo
     </Tilt3D>
   )
 }
-
-// ---------------------------------------------------------------------------
-// Flash deal cards
-
-function useDealClock(deal: Deal, index: number) {
-  const now = useNow(1000)
-  return cycleRemaining(deal.cycleHours, now, index * 977)
-}
-
-export function DealCard({ deal, index = 0, featured, secondsOverride }: { deal: Deal; index?: number; featured?: boolean; secondsOverride?: number }) {
-  const dish = MENU.find((d) => d.slug === deal.slug)!
-  const live = useDealClock(deal, index)
-  const seconds = secondsOverride ?? live
-  const ended = seconds <= 0
-
-  if (featured)
-    return (
-      <Tilt3D className="h-full" maxTilt={5}>
-        <article className="relative flex h-full flex-col rounded-[var(--radius-md)] border bg-white p-5">
-          <div className="flex items-center justify-between">
-            <Badge tone="candy">{deal.off}% off</Badge>
-            <SaveButton slug={dish.slug} name={dish.name} className="-mr-2" />
-          </div>
-          <Link to={`/menu/${dish.slug}`} className="group mx-auto my-3 block w-[78%] outline-none" tabIndex={-1} aria-hidden>
-            <Photo name={dish.photo} className="aspect-square w-full transition-transform duration-[var(--duration-slow)] group-hover:rotate-12" />
-          </Link>
-          <div className="mt-auto flex items-center justify-between gap-2">
-            <Countdown seconds={seconds} />
-            <Stars value={dish.rating} size={12} />
-          </div>
-          <h3 className="mt-3 text-[20px] font-semibold">
-            <Link to={`/menu/${dish.slug}`} className="hover:underline max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">
-              {dish.name}
-            </Link>
-          </h3>
-          <div className="mt-1">
-            <Price dish={dish} size="sm" />
-          </div>
-          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">{dish.description}</p>
-          <div className="mt-4">
-            <ButtonLink to={`/menu/${dish.slug}`} variant="rose" size="sm" className={cx('w-full', ended && 'pointer-events-none opacity-45')} aria-disabled={ended || undefined}>
-              View dish
-            </ButtonLink>
-          </div>
-        </article>
-      </Tilt3D>
-    )
-
-  return (
-    <article className="relative flex flex-col gap-3 border-b py-4 last:border-b-0 sm:px-1">
-      <div className="flex gap-3">
-        <Link to={`/menu/${dish.slug}`} className="flex w-[34%] shrink-0 items-center justify-center pt-6" tabIndex={-1} aria-hidden>
-          <Photo name={dish.photo} className="aspect-square w-full" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-1">
-            <Badge tone="candy">{deal.off}% off</Badge>
-            <SaveButton slug={dish.slug} name={dish.name} className="-mt-2 -mr-2" />
-          </div>
-          <h3 className="mt-1 text-[15px] leading-snug font-semibold">
-            <Link to={`/menu/${dish.slug}`} className="hover:underline max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">
-              {dish.name}
-            </Link>
-          </h3>
-          <Stars value={dish.rating} size={12} className="mt-1" />
-          <div className="mt-1">
-            <Price dish={dish} size="sm" />
-          </div>
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-2">
-        <Countdown seconds={seconds} />
-        <ButtonLink to={`/menu/${dish.slug}`} variant="rose" size="sm" className={cx(ended && 'pointer-events-none opacity-45')} aria-disabled={ended || undefined}>
-          View dish
-        </ButtonLink>
-      </div>
-    </article>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Category tile
-
-export function CategoryTile({ category, selected, onClick, to, className, force }: { category: Category; selected?: boolean; onClick?: () => void; to?: string; className?: string; force?: string }) {
-  const count = MENU.filter((d) => d.category === category.id).length
-  const inner = (
-    <>
-      <span className={cx('round flex size-14 items-center justify-center rounded-full transition-colors', selected ? 'bg-white/15' : 'bg-card')}>
-        <Photo name={category.photo} alt="" className="size-9" />
-      </span>
-      <span className="text-[15px] leading-tight font-semibold">{category.name}</span>
-      <span className={cx('text-[12px]', selected ? 'text-on-berry-muted' : 'text-muted')}>
-        {count} dish{count === 1 ? '' : 'es'}
-      </span>
-    </>
-  )
-  const cls = cx(
-    'flex w-[150px] flex-col items-center gap-2 rounded-[var(--radius-md)] px-3 py-5 text-center shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hov:-translate-y-1 hov:shadow-[var(--shadow-float)] prs:translate-y-0',
-    selected ? 'bg-berry text-white' : 'bg-white text-ink',
-    className,
-  )
-  return (
-    <Tilt3D className="inline-flex" maxTilt={7}>
-      {to ? (
-        <Link to={to} className={cls} data-force={force}>
-          {inner}
-        </Link>
-      ) : (
-        <button type="button" aria-pressed={selected} onClick={onClick} className={cls} data-force={force}>
-          {inner}
-        </button>
-      )}
-    </Tilt3D>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Promo cards
-
-function UpTo({ value, className, tone = 'ink' }: { value: number; className?: string; tone?: 'ink' | 'coral' | 'maroon' }) {
-  return (
-    <span className={cx('flex flex-col leading-none', tone === 'coral' && 'text-coral-ink', tone === 'maroon' && 'text-[#5c0b2f]', className)}>
-      <span className="text-[19px] font-medium">Up to</span>
-      <span className="text-[44px] font-bold tracking-[-0.03em]">
-        {value}
-        <span className="align-top text-[26px]">%</span>
-      </span>
-    </span>
-  )
-}
-
-export function PromoFresh({ className }: { className?: string }) {
-  const p = PROMOS.fresh
-  return (
-    <article className={cx('relative isolate flex min-h-[300px] overflow-hidden rounded-[var(--radius-lg)] bg-candy-soft p-7', className)}>
-      <div className="absolute inset-y-0 right-0 -z-10 w-[56%] bg-candy [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]" />
-      <div className="relative z-10 flex max-w-[56%] flex-col">
-        <p className="text-[20px] leading-tight">{p.eyebrow}</p>
-        <h3 className="mt-5 text-[24px] leading-[1.15] font-bold text-[#4a122e]">{p.title}</h3>
-        <div className="mt-auto pt-6">
-          <OrderNowLink to={p.to}>{p.cta}</OrderNowLink>
-        </div>
-      </div>
-      <UpTo value={p.upTo} tone="maroon" className="absolute top-[34%] left-[46%] z-10" />
-      <Photo name="miniPancakes" className="absolute -right-6 bottom-2 w-[48%] max-w-[260px] drop-shadow-[var(--shadow-food)]" />
-      <Photo name="strawberryWaffle" className="absolute -top-6 right-[2%] w-[30%] max-w-[170px] rotate-12" />
-    </article>
-  )
-}
-
-export function PromoPizza({ className }: { className?: string }) {
-  const p = PROMOS.pancakes
-  return (
-    <article className={cx('on-dark relative isolate flex min-h-[270px] overflow-hidden rounded-[var(--radius-lg)] bg-berry p-7 text-white', className)}>
-      <svg className="absolute bottom-0 left-0 -z-10 h-[46%] w-[70%]" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 40c40-10 60 20 100 10s50-40 90-30 40 40 80 40 60-30 90-20 40 30 40 30v70H0z" fill="var(--color-blush)" />
-      </svg>
-      <div className="relative z-10 flex flex-col">
-        <p className="text-[20px] font-semibold text-candy">{p.eyebrow}</p>
-        <h3 className="mt-1 max-w-[260px] text-[34px] leading-[1.05] font-bold">{p.title}</h3>
-        <div className="mt-auto pt-6">
-          <OrderNowLink to={p.to}>{p.cta}</OrderNowLink>
-        </div>
-      </div>
-      <span className="round absolute top-[42%] left-[44%] z-10 flex size-[118px] items-center justify-center rounded-full bg-candy text-ink shadow-[var(--shadow-card)]">
-        <UpTo value={p.upTo} />
-      </span>
-      <Photo name="pancakeStack" className="absolute -right-[12%] -bottom-[18%] w-[62%] max-w-[330px] drop-shadow-[var(--shadow-food)]" />
-    </article>
-  )
-}
-
-export function PromoBurger({ className }: { className?: string }) {
-  const p = PROMOS.waffles
-  return (
-    <article className={cx('on-dark relative isolate flex min-h-[580px] flex-col overflow-hidden rounded-[var(--radius-lg)] bg-coral p-7 text-white', className)}>
-      <div className="pointer-events-none absolute inset-0 -z-10 flex flex-col justify-center gap-2 overflow-hidden text-[120px] leading-[0.9] font-bold text-white/[0.07] select-none" aria-hidden>
-        {['Waffle', 'Waffle', 'Waffle', 'Waffle', 'Waffle'].map((w, i) => (
-          <span key={i} className={cx('whitespace-nowrap', i % 2 === 1 && 'pl-24')}>
-            {w} {w}
-          </span>
-        ))}
-      </div>
-      <h3 className="max-w-[300px] text-[38px] leading-[1.05] font-bold">{p.title}</h3>
-      <div className="relative my-4 flex flex-1 items-center justify-center">
-        <Photo name="waffleStack" className="w-[78%] max-w-[360px] -rotate-6 drop-shadow-[var(--shadow-food)] motion-safe:animate-float" />
-        <span className="absolute top-[12%] right-0 flex size-[124px] items-center justify-center text-coral-ink">
-          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full motion-safe:animate-spin-slow" aria-hidden>
-            <path
-              fill="#fff"
-              d="M50 2l6 7 9-4 3 9 10-1-1 10 9 3-4 9 7 6-7 6 4 9-9 3 1 10-10-1-3 9-9-4-6 7-6-7-9 4-3-9-10 1 1-10-9-3 4-9-7-6 7-6-4-9 9-3-1-10 10 1 3-9 9 4z"
-            />
-          </svg>
-          <UpTo value={p.upTo} tone="coral" className="relative items-center" />
-        </span>
-        <span className="absolute bottom-[20%] left-0 -rotate-[18deg] rounded-[6px] bg-white px-3 py-1.5 text-[15px] font-bold text-coral-ink shadow-md">{p.ribbons[0]}</span>
-        <span className="absolute bottom-[8%] left-[18%] -rotate-[14deg] rounded-[6px] bg-candy px-3 py-1.5 text-[15px] font-bold text-ink shadow-md">{p.ribbons[1]}</span>
-      </div>
-      <div className="flex justify-end">
-        <OrderNowLink to={p.to}>{p.cta}</OrderNowLink>
-      </div>
-    </article>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Review card
 
 export function ReviewCard({ review, tone = 'card' }: { review: Review; tone?: 'card' | 'white' }) {
   const dish = MENU.find((d) => d.slug === review.dish)

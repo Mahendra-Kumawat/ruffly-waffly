@@ -1,58 +1,43 @@
-// Every string, price and photo the site shows lives here. The Worker imports
-// the menu and promo codes from this file too, so prices are checked on the
-// server against the same numbers the page shows.
+// Shared site, dish and promo data used by the pages and Worker.
 
 export const SITE = {
   name: 'TheSweetStory',
-  tagline: 'Golden waffles, fluffy pancakes, creamy cheesecakes and fudgy brownies.',
   address: 'Sector 52, Noida, Uttar Pradesh, India',
   hours: [{ days: 'Every day', time: '5:00 PM – 11:00 PM' }],
-  currency: 'USD',
   deliveryFee: 2.99,
   freeDeliveryOver: 30,
   serviceFeeRate: 0.05,
   taxRate: 0.0863,
-  deliveryMinutes: [20, 30] as const,
-  pickupMinutes: [10, 15] as const,
 }
 
 // ---------------------------------------------------------------------------
-// Photos. Every dish, card and hero picks its image by key from here. Existing
-// cut-outs live in public/images/photos; the newer menu photos live in public/image.
+// Photos. Every dish, card and hero picks its image by key from here.
 
 const photo = (name: string, alt: string) => ({ src: `/images/photos/${name}.webp`, alt })
 const uploadedPhoto = (name: string, alt: string) => ({ src: `/image/${name}.webp`, alt })
 
 export const PHOTOS = {
   waffleStack: photo('waffle-stack', 'Stack of golden Belgian waffles with cream, strawberries and blueberries'),
-  waffleBoard: photo('waffle-board', 'Pile of Belgian waffles, bubble waffles and pancakes with berries'),
-  classicWaffle: photo('classic-waffle', 'Classic Belgian waffle with melted butter and maple syrup'),
-  strawberryWaffle: photo('strawberry-waffle', 'Waffle with whipped cream, strawberry compote and fresh strawberries'),
-  chocolateWaffle: photo('chocolate-waffle', 'Chocolate waffle with vanilla ice cream and chocolate sauce'),
+  waffleBoard: photo('waffle-stack', 'Stack of golden waffles topped with fruit and cream'),
+  classicWaffle: photo('waffle-stack', 'Classic Belgian waffle topped with fruit and cream'),
+  strawberryWaffle: photo('waffle-stack', 'Waffle topped with fruit and cream'),
   redVelvetWaffle: uploadedPhoto('red_velvet_waffle', 'Red velvet waffles filled with cream cheese frosting'),
-  caramelDrizzledWaffles: uploadedPhoto('caramel_drizzled_waffles', 'Stack of waffles with caramel drizzle on a pink table'),
-  darkAndWhiteFantasyWaffle: uploadedPhoto('dark_and_white_fantasy_waffle', 'Dark chocolate waffles layered with white cream'),
-  nakedNutellaWaffle: uploadedPhoto('naked_nutella_waffle', 'Waffle filled with Nutella, served with a Nutella jar'),
+  caramelDrizzledWaffles: photo('lots_biscoff_waffle', 'Waffle topped with biscuit spread and caramel drizzle'),
+  darkAndWhiteFantasyWaffle: uploadedPhoto('dark_and_white_fantecy', 'Dark chocolate waffles layered with white cream'),
+  nakedNutellaWaffle: uploadedPhoto('naked_nutella_waffle', 'Waffle filled with Nutella'),
   biscoffMiniPancakes: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes drizzled with Biscoff spread'),
-  cinnamonWaffle: photo('cinnamon-waffle', 'Cinnamon sugar waffle quarters with chocolate dip'),
-  coneSundae: photo('bubble-sundae', 'Waffle cone filled with ice cream scoops, berries and sauce'),
-  biscoffCone: photo('bubble-cone', 'Biscoff waffle cone with soft serve and a biscuit'),
-  pancakeStack: photo('pancake-stack', 'Tall stack of buttermilk pancakes with butter and maple syrup'),
-  blueberryPancakes: photo('blueberry-pancakes', 'Pancake stack with blueberry compote, blueberries and cream'),
-  bananaPancakes: photo('banana-pancakes', 'Pancakes with banana slices, caramel sauce and walnuts'),
-  miniPancakes: photo('mini-pancakes', 'Cup of mini pancakes with chocolate drizzle'),
-  miniMapleClassic: photo('mini-maple-classic', 'Cup of mini pancakes with maple syrup, butter and toasted pecans'),
-  miniNutellaLuxe: photo('mini-nutella-luxe', 'Cup of mini pancakes with Nutella, cream and a hazelnut'),
-  miniMangoBliss: photo('mini-mango-bliss', 'Cup of mini pancakes topped with fresh mango cubes and mango coulis'),
-  miniOreoDream: photo('mini-oreo-dream', 'Cup of mini pancakes with cookies-and-cream sauce, Oreo crumb and cream'),
-  miniRedVelvetRoyale: photo('mini-red-velvet-royale', 'Cup of red velvet mini pancakes with cream cheese drizzle'),
-  miniRoyalPancake: photo('mini-royal-pancake', 'Signature mini pancake stack with berries, cream, caramel and a chocolate crown'),
-  miniAlmondPraline: photo('mini-almond-praline', 'Cup of mini pancakes with almond praline, caramel and toasted almonds'),
-  chickenWaffles: photo('chicken-waffles', 'Crispy fried chicken on a Belgian waffle with maple syrup'),
-  baconWaffle: photo('bacon-waffle', 'Belgian waffle topped with crispy bacon and maple syrup'),
-  caramelShake: photo('caramel-shake', 'Salted caramel milkshake with whipped cream'),
+  biscoffCone: photo('lots_biscoff_waffle', 'Biscoff waffle topped with biscuit spread'),
+  miniPancakes: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes drizzled with Biscoff spread'),
+  miniMapleClassic: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes served with syrup'),
+  miniNutellaLuxe: uploadedPhoto('naked_nutella_waffle', 'Waffle filled with Nutella'),
+  miniMangoBliss: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes with toppings'),
+  miniOreoDream: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes with toppings'),
+  miniRedVelvetRoyale: uploadedPhoto('red_velvet_waffle', 'Red velvet waffles filled with cream cheese frosting'),
+  miniRoyalPancake: uploadedPhoto('biscoff_mini_pancakes', 'Mini pancakes with toppings'),
+  miniAlmondPraline: photo('khunafa_waffle', 'Waffle with pistachio and kunafa'),
+  caramelShake: uploadedPhoto('milkshake_transparent', 'Milkshake topped with whipped cream'),
   heroMilkshake: uploadedPhoto('milkshake_transparent', 'Transparent milkshake topped with whipped cream'),
-  mapleLatte: photo('maple-latte', 'Iced maple latte with milk and a cream swirl'),
+  mapleLatte: uploadedPhoto('milkshake_transparent', 'Milkshake topped with whipped cream'),
 } as const
 
 export type PhotoKey = keyof typeof PHOTOS
@@ -509,46 +494,17 @@ export const HERO = {
   rating: 4.9,
 }
 
-export const PROMOS = {
-  fresh: { eyebrow: 'Fresh from the iron', title: 'Warm waffles, any hour', upTo: 40, cta: 'Order now', to: '/menu?category=belgian' },
-  pancakes: { eyebrow: 'Stacked high', title: 'Mini pancake cups', upTo: 50, cta: 'Order now', to: '/menu?category=mini' },
-  waffles: { title: 'Golden waffle stacks', upTo: 30, ribbons: ['Limited time offer', 'Special discount'], cta: 'Order now', to: '/menu?category=belgian' },
-}
-
-export const TOP_PICKS = [
-  'classic-belgian-waffle',
-  'strawberry-cream-waffle',
-  'mh-nutella-luxe',
-  'mh-royal-pancake',
-  'salted-caramel-shake',
-  'mh-maple-classic',
-]
-
-export const CATEGORY_BAND = {
-  title: 'Explore the brunch menu by category',
-  body: 'Waffles, pancakes and everything stacked in between. Pick a craving and we will have it at your door while it is still warm.',
-  cta: 'View all categories',
-}
-
 export interface Deal {
   slug: string
   off: number // percent off the dish's base price
-  /** Each deal restarts on this cycle, so the demo always has a live timer. */
-  cycleHours: number
 }
 
 export const FLASH_DEALS: Deal[] = [
-  { slug: 'strawberry-cream-waffle', off: 45, cycleHours: 2 },
-  { slug: 'mh-nutella-luxe', off: 40, cycleHours: 3 },
-  { slug: 'classic-belgian-waffle', off: 50, cycleHours: 1 },
-  { slug: 'salted-caramel-shake', off: 30, cycleHours: 5 },
-  { slug: 'mh-royal-pancake', off: 35, cycleHours: 3 },
-]
-
-export const STEPS = [
-  { title: 'Pick your stack', body: 'Waffles or pancakes, sweet or savory, with every topping listed and priced up front.' },
-  { title: 'Checkout in seconds', body: 'Delivery or pickup, a time that suits you, and a promo code if you have one.' },
-  { title: 'Track it to your door', body: 'Follow your order from the waffle iron to the rider and on to your doorstep.' },
+  { slug: 'strawberry-cream-waffle', off: 45 },
+  { slug: 'mh-nutella-luxe', off: 40 },
+  { slug: 'classic-belgian-waffle', off: 50 },
+  { slug: 'salted-caramel-shake', off: 30 },
+  { slug: 'mh-royal-pancake', off: 35 },
 ]
 
 export const STATS = [
@@ -618,6 +574,7 @@ export const ABOUT = {
 export const NAV = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About us' },
+  { to: '/our-story', label: 'Our Story' },
   { to: '/menu', label: 'Menu & flavors' },
   { to: '/location', label: 'Location' },
   { to: '/reviews', label: 'Reviews' },
@@ -631,6 +588,7 @@ export const FOOTER = {
       links: [
         { to: '/menu', label: 'Full menu' },
         { to: '/about', label: 'About us' },
+        { to: '/our-story', label: 'Our Story' },
         { to: '/location', label: 'Location & hours' },
         { to: '/reviews', label: 'Reviews' },
       ],

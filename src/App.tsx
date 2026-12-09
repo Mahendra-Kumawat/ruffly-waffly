@@ -11,6 +11,7 @@ import { Home } from './pages/Home'
 import { LocationPage } from './pages/Location'
 import { MenuPage } from './pages/Menu'
 import { NotFound } from './pages/NotFound'
+import { OurStoryPage } from './pages/OurStory'
 import { ReviewsPage } from './pages/Reviews'
 
 function ScrollToTop() {
@@ -47,6 +48,7 @@ function Pages() {
           <Route path="menu/:slug" element={<DishPage />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="about" element={<About />} />
+          <Route path="our-story" element={<OurStoryPage />} />
           <Route path="location" element={<LocationPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

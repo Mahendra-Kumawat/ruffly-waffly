@@ -4,17 +4,17 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { ButtonLink } from '../components/Button'
-import { CategoryTile, DealCard, DishCard, ReviewCard } from '../components/Cards'
+import { ReviewCard } from '../components/Cards'
 import { AvatarStack, Photo, Reveal, SectionHeading, Stars, Tilt3D } from '../components/Display'
-import { CATEGORIES, CATEGORY_BAND, FLASH_DEALS, HERO, MENU, REVIEWS, TOP_PICKS } from '../data'
+import { HERO, REVIEWS } from '../data'
 import { cx, useDocumentTitle } from '../lib/hooks'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
 const HERO_TREATS = [
-  { label: 'Waffles', photo: 'waffleStack', category: 'belgian', alt: 'Golden waffles topped with fresh berries' },
-  { label: 'Mini pancakes', photo: 'miniRoyalPancake', category: 'mini', alt: 'Mini pancakes topped with berries and cream' },
-  { label: 'Thick shakes', photo: 'heroMilkshake', category: 'shakes', alt: 'Transparent milkshake topped with whipped cream' },
+  { label: 'Waffles', photo: 'waffleStack', alt: 'Golden waffles topped with fresh berries' },
+  { label: 'Mini pancakes', photo: 'miniRoyalPancake', alt: 'Mini pancakes topped with berries and cream' },
+  { label: 'Thick shakes', photo: 'heroMilkshake', alt: 'Transparent milkshake topped with whipped cream' },
 ] as const
 
 export function Sparkle({ className }: { className?: string }) {
@@ -46,7 +46,7 @@ export function BlobFrame({ children, className }: { children: React.ReactNode; 
 }
 
 function Hero() {
-  const [activeTreat, setActiveTreat] = useState(2)
+  const [activeTreat, setActiveTreat] = useState(0)
   const treat = HERO_TREATS[activeTreat]
 
   return (
@@ -89,9 +89,7 @@ function Hero() {
             <div className="relative w-full">
               <div className="absolute inset-x-[8%] top-[12%] bottom-[2%] rounded-[44%] bg-[radial-gradient(closest-side,rgb(255_179_217/0.34),transparent)]" aria-hidden />
               <div key={treat.photo} className="relative motion-safe:animate-pop">
-                <Link to={`/menu?category=${treat.category}`} aria-label={`Explore ${treat.label}`}>
-                  <Photo name={treat.photo} eager alt={treat.alt} className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
-                </Link>
+                <Photo name={treat.photo} eager alt={treat.alt} className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
               </div>
             </div>
           </Tilt3D>
@@ -139,83 +137,41 @@ function Hero() {
   )
 }
 
-function TopPicks() {
-  const picks = TOP_PICKS.map((slug) => MENU.find((d) => d.slug === slug)!)
-  return (
-    <section className="container-page pt-24 md:pt-28" aria-labelledby="picks">
-      <SectionHeading
-        align="center"
-        title={<span id="picks">Our top picks</span>}
-        action={
-          <Link to="/menu" className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-medium text-rose hover:underline">
-            See the full menu <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
-      />
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-        {picks.map((d, i) => (
-          <Reveal key={d.slug} delay={(i % 3) * 0.06}>
-            <DishCard dish={d} />
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-// Desktop positions for the floating category tiles around the waffle board.
-const TILE_SPOTS = [
-  'lg:left-[8%] lg:top-[24%]',
-  'lg:right-[3%] lg:top-[18%]',
-  'lg:left-[12%] lg:top-[66%]',
-  'lg:right-[8%] lg:top-[62%]',
+const MENU_CATEGORIES = [
+  { id: 'waffles', title: 'Waffles', description: 'Classic, chocolate, and red velvet waffle sandwiches.', image: '/category/waffle_category.webp' },
+  { id: 'pancakes', title: 'Pancakes', description: 'A new stack of pancake favorites is coming soon.', image: '/category/pancake_category.webp' },
+  { id: 'shakes', title: 'Shakes', description: 'Cool, creamy shakes are coming soon.', image: '/image/milkshake_transparent.webp' },
+  { id: 'cheesecakes', title: 'Cheesecakes', description: 'Rich cheesecake treats are coming soon.', image: '/category/chesecake_category.webp' },
 ]
 
 function Categories() {
   return (
-    <section className="mt-24 bg-blush md:mt-28" aria-labelledby="cats">
+    <section className="mt-24 bg-blush md:mt-28" aria-labelledby="home-categories">
       <div className="container-page py-16 md:py-20">
-        <SectionHeading align="split" title={<span id="cats">{CATEGORY_BAND.title}</span>} body={CATEGORY_BAND.body} />
-        <div className="relative mt-10 lg:mt-6 lg:h-[560px]">
-          <div className="pointer-events-none relative mx-auto hidden aspect-[6/5] w-[min(100%,620px)] lg:absolute lg:top-[2%] lg:right-[4%] lg:block" aria-hidden>
-            <Photo name="waffleBoard" className="absolute inset-0 size-full drop-shadow-[0_30px_40px_rgb(0_0_0/0.3)]" alt="" />
-          </div>
-          <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-4 lg:static lg:mx-0 lg:block lg:overflow-visible lg:p-0">
-            {CATEGORIES.map((c, i) => (
-              <li key={c.id} className={cx('shrink-0 lg:absolute', TILE_SPOTS[i])}>
-                <Reveal delay={i * 0.06}>
-                  <CategoryTile category={c} to={`/menu?category=${c.id}`} />
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex justify-end lg:absolute lg:right-0 lg:bottom-0 lg:mt-0">
-            <ButtonLink to="/menu" variant="rose" size="sm">
-              {CATEGORY_BAND.cta}
-            </ButtonLink>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function FlashDeals() {
-  const [a, b, featured, c, d] = FLASH_DEALS
-  return (
-    <section className="container-page pt-20 md:pt-24" aria-labelledby="deals">
-      <SectionHeading align="center" title={<span id="deals">Flash deals: ending soon!</span>} />
-      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-[1fr_1.05fr_1fr]">
-        <div className="flex flex-col">
-          <DealCard deal={a} index={0} />
-          <DealCard deal={b} index={1} />
-        </div>
-        <div className="md:order-first md:col-span-2 lg:order-none lg:col-span-1">
-          <DealCard deal={featured} index={2} featured />
-        </div>
-        <div className="flex flex-col">
-          <DealCard deal={c} index={3} />
-          <DealCard deal={d} index={4} />
+        <SectionHeading
+          align="center"
+          title={<span id="home-categories">Browse by category</span>}
+          body="Choose a category to explore our menu."
+        />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {MENU_CATEGORIES.map((category, i) => (
+            <Reveal key={category.id} delay={i * 0.06}>
+              <Link
+                to={`/menu?category=${category.id}`}
+                className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hov:-translate-y-1 hov:shadow-[var(--shadow-float)]"
+              >
+                <img src={category.image} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-center object-contain transition duration-500 group-hover:scale-105" />
+                <div className="flex flex-1 flex-col p-6">
+                  <span className="round flex size-11 items-center justify-center rounded-full bg-candy-soft text-berry" aria-hidden>
+                    <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                  <h3 className="mt-5 text-[20px] font-semibold text-berry">{category.title}</h3>
+                  <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{category.description}</p>
+                  <span className="mt-5 text-[14px] font-semibold text-rose">Explore category</span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
@@ -256,9 +212,7 @@ export function Home() {
   return (
     <>
       <Hero />
-      <TopPicks />
       <Categories />
-      <FlashDeals />
       <ReviewsStrip />
     </>
   )

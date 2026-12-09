@@ -86,9 +86,7 @@ interface StoreState {
   saved: string[]
   toggleSaved: (slug: string) => void
   orders: Order[]
-  addOrder: (order: Order) => void
   markReviewed: (reference: string) => void
-  lastAdded: number
 }
 
 const StoreContext = createContext<StoreState | null>(null)
@@ -98,7 +96,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<string[]>(() => load<string[]>(KEYS.saved, []))
   const [orders, setOrders] = useState<Order[]>(() => load<Order[]>(KEYS.orders, []))
   const [cartOpen, setCartOpen] = useState(false)
-  const [lastAdded, setLastAdded] = useState(0)
 
   useEffect(() => save(KEYS.cart, lines), [lines])
   useEffect(() => save(KEYS.saved, saved), [saved])
@@ -114,7 +111,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (hit) return prev.map((l) => (l.id === id ? { ...l, quantity: Math.min(20, l.quantity + quantity) } : l))
       return [...prev, { id, slug: dish.slug, size, extras, notes: opts.notes?.trim() || undefined, quantity }]
     })
-    setLastAdded(Date.now())
     if (opts.open) setCartOpen(true)
   }, [])
 
@@ -124,7 +120,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const remove = useCallback((id: string) => setLines((prev) => prev.filter((l) => l.id !== id)), [])
   const clear = useCallback(() => setLines([]), [])
   const toggleSaved = useCallback((slug: string) => setSaved((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug])), [])
-  const addOrder = useCallback((order: Order) => setOrders((prev) => [order, ...prev].slice(0, 30)), [])
   const markReviewed = useCallback((reference: string) => setOrders((prev) => prev.map((o) => (o.reference === reference ? { ...o, review: true } : o))), [])
 
   const value = useMemo<StoreState>(() => {
@@ -145,11 +140,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       saved,
       toggleSaved,
       orders,
-      addOrder,
       markReviewed,
-      lastAdded,
     }
-  }, [lines, cartOpen, add, setQuantity, remove, clear, saved, toggleSaved, orders, addOrder, markReviewed, lastAdded])
+  }, [lines, cartOpen, add, setQuantity, remove, clear, saved, toggleSaved, orders, markReviewed])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
@@ -159,36 +152,3 @@ export function useStore(): StoreState {
   if (!ctx) throw new Error('useStore outside StoreProvider')
   return ctx
 }
-
-// ---------------------------------------------------------------------------
-// Order progress. The demo moves an order through its stages over a few
-// minutes so tracking can be tried end to end.
-
-export const STAGES = [
-  { id: 'placed', label: 'Order placed', detail: 'We have your order.' },
-  { id: 'preparing', label: 'Preparing', detail: 'The kitchen is cooking it now.' },
-  { id: 'ready', label: 'Packed', detail: 'Sealed at the pass and on the shelf.' },
-  { id: 'onTheWay', label: 'On the way', detail: 'Your rider is heading to you.' },
-  { id: 'delivered', label: 'Delivered', detail: 'Enjoy your meal.' },
-] as const
-
-const DEMO_SECONDS = [0, 20, 70, 110, 200] // when each stage starts
-
-export function orderStage(order: Order, now = Date.now()): number {
-  const elapsed = (now - order.createdAt) / 1000
-  let stage = 0
-  DEMO_SECONDS.forEach((s, i) => {
-    if (elapsed >= s) stage = i
-  })
-  if (order.method === 'pickup' && stage === 3) stage = 2 // pickup skips the ride
-  if (order.method === 'pickup' && elapsed >= DEMO_SECONDS[4]) stage = 4
-  return stage
-}
-
-export function stageLabel(order: Order, stage: number): string {
-  if (order.method === 'pickup' && stage === 2) return 'Ready to collect'
-  if (order.method === 'pickup' && stage === 4) return 'Collected'
-  return STAGES[stage].label
-}
-
-export const secondsLeft = (order: Order, now = Date.now()) => Math.max(0, DEMO_SECONDS[4] - (now - order.createdAt) / 1000)

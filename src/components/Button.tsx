@@ -7,8 +7,6 @@ import { cx } from '../lib/hooks'
 export type ButtonVariant = 'candy' | 'rose' | 'white' | 'outline' | 'outline-light' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-export const BUTTON_VARIANTS: ButtonVariant[] = ['candy', 'rose', 'white', 'outline', 'outline-light', 'ghost']
-
 const base =
   'round relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:translate-y-px prs:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45'
 
@@ -73,8 +71,6 @@ export function ButtonLink({ variant = 'candy', size = 'md', icon, iconRight, fo
 }
 
 export type IconTone = 'rose' | 'candy' | 'white' | 'card' | 'outline-light' | 'ghost'
-export const ICON_TONES: IconTone[] = ['rose', 'candy', 'white', 'card', 'outline-light', 'ghost']
-
 const tones: Record<IconTone, string> = {
   rose: 'bg-rose text-white hov:bg-rose-2 prs:bg-berry-2',
   candy: 'bg-candy text-ink hov:bg-candy-2',
