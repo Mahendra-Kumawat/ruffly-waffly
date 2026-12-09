@@ -1,34 +1,66 @@
-import { ArrowRight, Star } from 'lucide-react'
-import { motion } from 'motion/react'
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { ArrowRight, Star } from "lucide-react";
+import { motion } from "motion/react";
+import { useState } from "react";
+import { Link } from "react-router";
 
-import { ButtonLink } from '../components/Button'
-import { ReviewCard } from '../components/Cards'
-import { AvatarStack, Photo, Reveal, SectionHeading, Stars, Tilt3D } from '../components/Display'
-import { HERO, REVIEWS } from '../data'
-import { cx, useDocumentTitle } from '../lib/hooks'
+import { ButtonLink } from "../components/Button";
+import { ReviewCard } from "../components/Cards";
+import {
+  AvatarStack,
+  Photo,
+  Reveal,
+  SectionHeading,
+  Stars,
+  Tilt3D,
+} from "../components/Display";
+import { HERO, REVIEWS } from "../data";
+import { cx, useDocumentTitle } from "../lib/hooks";
 
-const ease = [0.22, 1, 0.36, 1] as const
+const ease = [0.22, 1, 0.36, 1] as const;
 
 const HERO_TREATS = [
-  { label: 'Waffles', photo: 'waffleStack', alt: 'Golden waffles topped with fresh berries' },
-  { label: 'Mini pancakes', photo: 'miniRoyalPancake', alt: 'Mini pancakes topped with berries and cream' },
-  { label: 'Thick shakes', photo: 'heroMilkshake', alt: 'Transparent milkshake topped with whipped cream' },
-] as const
+  {
+    label: "Waffles",
+    photo: "waffleStack",
+    alt: "Golden waffles topped with fresh berries",
+  },
+  {
+    label: "Mini pancakes",
+    photo: "miniRoyalPancake",
+    alt: "Mini pancakes topped with berries and cream",
+  },
+  {
+    label: "Thick shakes",
+    photo: "heroMilkshake",
+    alt: "Transparent milkshake topped with whipped cream",
+  },
+] as const;
 
 export function Sparkle({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <path d="M20 2c2 9 6 13 16 15-10 2-14 6-16 16-2-10-6-14-16-16C14 15 18 11 20 2z" fill="var(--color-candy)" transform="rotate(12 20 20)" />
+      <path
+        d="M20 2c2 9 6 13 16 15-10 2-14 6-16 16-2-10-6-14-16-16C14 15 18 11 20 2z"
+        fill="var(--color-candy)"
+        transform="rotate(12 20 20)"
+      />
     </svg>
-  )
+  );
 }
 
 /** Scalloped frame (two columns of three lobes) for the hero picture. */
-export function BlobFrame({ children, className }: { children: React.ReactNode; className?: string }) {
+export function BlobFrame({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={cx('relative', className)} style={{ clipPath: 'url(#ff-blob)' }}>
+    <div
+      className={cx("relative", className)}
+      style={{ clipPath: "url(#ff-blob)" }}
+    >
       <svg width="0" height="0" className="absolute" aria-hidden>
         <clipPath id="ff-blob" clipPathUnits="objectBoundingBox">
           <circle cx=".27" cy=".19" r=".19" />
@@ -42,17 +74,17 @@ export function BlobFrame({ children, className }: { children: React.ReactNode; 
       </svg>
       {children}
     </div>
-  )
+  );
 }
 
 function Hero() {
-  const [activeTreat, setActiveTreat] = useState(0)
-  const treat = HERO_TREATS[activeTreat]
+  const [activeTreat, setActiveTreat] = useState(0);
+  const treat = HERO_TREATS[activeTreat];
 
   return (
     <section className="on-dark doodles relative overflow-hidden bg-berry text-white">
       <div className="container-page relative grid items-center gap-y-10 pt-8 pb-20 md:pt-14 lg:min-h-[760px] lg:grid-cols-[1.12fr_1fr_0.62fr] lg:gap-x-6 lg:pt-6 lg:pb-24">
-        <div className="relative z-10">
+        <div className="relative z-10 text-center lg:text-left">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -61,39 +93,76 @@ function Hero() {
           >
             <span className="text-candy">{HERO.titleAccent}</span>
             <br />
-            {HERO.title.split(' ').slice(0, 2).join(' ')}
+            {HERO.title.split(" ").slice(0, 2).join(" ")}
             <br />
-            {HERO.title.split(' ').slice(2).join(' ')}
+            {HERO.title.split(" ").slice(2).join(" ")}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.12, ease }}
-            className="mt-8 max-w-[470px] text-[16px] leading-[1.75] text-on-berry-muted"
+            className="mx-auto mt-8 max-w-[470px] text-[16px] leading-[1.75] text-on-berry-muted lg:mx-0"
           >
             {HERO.body}
           </motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.22, ease }} className="mt-10">
-            <ButtonLink to="/menu" size="lg" iconRight={<ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />} className="group">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.22, ease }}
+            className="mt-10 flex justify-center lg:justify-start"
+          >
+            <ButtonLink
+              to="/menu"
+              size="lg"
+              iconRight={
+                <ArrowRight
+                  className="size-5 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              }
+              className="group"
+            >
               {HERO.cta}
             </ButtonLink>
           </motion.div>
         </div>
 
         <div className="relative flex flex-col items-center">
-          <motion.figure initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }} className="mb-4 flex flex-col items-center text-center">
+          <motion.figure
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            className="mb-4 flex flex-col items-center text-center"
+          >
             <Stars value={5} showValue={false} size={15} />
-            <blockquote className="mt-2 max-w-[300px] text-[15px] leading-snug">“{HERO.quote}”</blockquote>
+            <blockquote className="mt-2 max-w-[300px] text-[15px] leading-snug">
+              “{HERO.quote}”
+            </blockquote>
           </motion.figure>
           <Tilt3D className="w-full max-w-[380px]" maxTilt={8}>
             <div className="relative w-full">
-              <div className="absolute inset-x-[8%] top-[12%] bottom-[2%] rounded-[44%] bg-[radial-gradient(closest-side,rgb(255_179_217/0.34),transparent)]" aria-hidden />
-              <div key={treat.photo} className="relative motion-safe:animate-pop">
-                <Photo name={treat.photo} eager alt={treat.alt} className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float" />
+              <div
+                className="absolute inset-x-[8%] top-[12%] bottom-[2%] rounded-[44%] bg-[radial-gradient(closest-side,rgb(255_179_217/0.34),transparent)]"
+                aria-hidden
+              />
+              <div
+                key={treat.photo}
+                className="relative motion-safe:animate-pop"
+              >
+                <Photo
+                  name={treat.photo}
+                  eager
+                  alt={treat.alt}
+                  className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float"
+                />
               </div>
             </div>
           </Tilt3D>
-          <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a featured treat">
+          <div
+            className="mt-3 flex flex-wrap justify-center gap-2"
+            role="group"
+            aria-label="Choose a featured treat"
+          >
             {HERO_TREATS.map((item, index) => (
               <button
                 key={item.label}
@@ -101,8 +170,10 @@ function Hero() {
                 aria-pressed={activeTreat === index}
                 onClick={() => setActiveTreat(index)}
                 className={cx(
-                  'round min-h-9 rounded-full border px-4 text-[13px] font-medium transition-colors duration-[var(--duration-fast)]',
-                  activeTreat === index ? 'border-candy bg-candy text-ink' : 'border-white/30 bg-white/5 text-on-berry-muted hover:bg-white/10',
+                  "round min-h-9 rounded-full border px-4 text-[13px] font-medium transition-colors duration-[var(--duration-fast)]",
+                  activeTreat === index
+                    ? "border-candy bg-candy text-ink"
+                    : "border-white/30 bg-white/5 text-on-berry-muted hover:bg-white/10",
                 )}
               >
                 {item.label}
@@ -113,15 +184,35 @@ function Hero() {
         </div>
 
         <div className="relative hidden flex-col items-start gap-6 lg:flex">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease }} className="w-full max-w-[240px]">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.25, ease }}
+            className="w-full max-w-[240px]"
+          >
             <BlobFrame className="aspect-[0.92]">
               <div className="relative size-full bg-[linear-gradient(160deg,#ffc7e3,#ff7eb6)]">
-                <Photo name="biscoffCone" eager className="absolute top-[18%] left-[-14%] w-[128%] -rotate-[12deg]" alt="Biscoff waffle cone" />
-                <Photo name="miniPancakes" eager className="absolute bottom-[2%] left-[38%] w-[46%] rotate-[8deg]" alt="" />
+                <Photo
+                  name="biscoffCone"
+                  eager
+                  className="absolute top-[18%] left-[-14%] w-[128%] -rotate-[12deg]"
+                  alt="Biscoff waffle cone"
+                />
+                <Photo
+                  name="miniPancakes"
+                  eager
+                  className="absolute bottom-[2%] left-[38%] w-[46%] rotate-[8deg]"
+                  alt=""
+                />
               </div>
             </BlobFrame>
           </motion.div>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-col gap-2">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="flex flex-col gap-2"
+          >
             <AvatarStack count={4} />
             <p className="mt-1 text-[15px]">{HERO.customers}</p>
             <span className="flex items-center gap-2">
@@ -130,23 +221,44 @@ function Hero() {
             </span>
           </motion.div>
         </div>
-
-
       </div>
     </section>
-  )
+  );
 }
 
 const MENU_CATEGORIES = [
-  { id: 'waffles', title: 'Waffles', description: 'Classic, chocolate, and red velvet waffle sandwiches.', image: '/category/waffle_category.webp' },
-  { id: 'pancakes', title: 'Pancakes', description: 'A new stack of pancake favorites is coming soon.', image: '/category/pancake_category.webp' },
-  { id: 'shakes', title: 'Shakes', description: 'Cool, creamy shakes are coming soon.', image: '/image/milkshake_transparent.webp' },
-  { id: 'cheesecakes', title: 'Cheesecakes', description: 'Rich cheesecake treats are coming soon.', image: '/category/chesecake_category.webp' },
-]
+  {
+    id: "waffles",
+    title: "Waffles",
+    description: "Classic, chocolate, and red velvet waffle sandwiches.",
+    image: "/category/waffle_category.webp",
+  },
+  {
+    id: "pancakes",
+    title: "Pancakes",
+    description: "A new stack of pancake favorites is coming soon.",
+    image: "/category/pancake_category.webp",
+  },
+  {
+    id: "shakes",
+    title: "Shakes",
+    description: "Cool, creamy shakes are coming soon.",
+    image: "/image/milkshake_transparent.webp",
+  },
+  {
+    id: "cheesecakes",
+    title: "Cheesecakes",
+    description: "Rich cheesecake treats are coming soon.",
+    image: "/category/chesecake_category.webp",
+  },
+];
 
 function Categories() {
   return (
-    <section className="mt-24 bg-blush md:mt-28" aria-labelledby="home-categories">
+    <section
+      className="mt-24 bg-blush md:mt-28"
+      aria-labelledby="home-categories"
+    >
       <div className="container-page py-16 md:py-20">
         <SectionHeading
           align="center"
@@ -160,14 +272,29 @@ function Categories() {
                 to={`/menu?category=${category.id}`}
                 className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hov:-translate-y-1 hov:shadow-[var(--shadow-float)]"
               >
-                <img src={category.image} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-center object-contain transition duration-500 group-hover:scale-105" />
+                <img
+                  src={category.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-square object-center object-contain transition duration-500 group-hover:scale-105"
+                />
                 <div className="flex flex-1 flex-col p-6">
-                  <span className="round flex size-11 items-center justify-center rounded-full bg-candy-soft text-berry" aria-hidden>
+                  <span
+                    className="round flex size-11 items-center justify-center rounded-full bg-candy-soft text-berry"
+                    aria-hidden
+                  >
                     <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />
                   </span>
-                  <h3 className="mt-5 text-[20px] font-semibold text-berry">{category.title}</h3>
-                  <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{category.description}</p>
-                  <span className="mt-5 text-[14px] font-semibold text-rose">Explore category</span>
+                  <h3 className="mt-5 text-[20px] font-semibold text-berry">
+                    {category.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">
+                    {category.description}
+                  </p>
+                  <span className="mt-5 text-[14px] font-semibold text-rose">
+                    Explore category
+                  </span>
                 </div>
               </Link>
             </Reveal>
@@ -175,23 +302,36 @@ function Categories() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 function ReviewsStrip() {
   return (
-    <section className="container-page pt-24 pb-24 md:pt-28 md:pb-28" aria-labelledby="loved">
+    <section
+      className="container-page pt-24 pb-24 md:pt-28 md:pb-28"
+      aria-labelledby="loved"
+    >
       <SectionHeading
         align="split"
         title={<span id="loved">Loved by 1,500+ people a week</span>}
         body={
           <span className="inline-flex items-center gap-2 text-ink">
-            <Star className="size-4 text-candy" fill="currentColor" strokeWidth={0} aria-hidden />
+            <Star
+              className="size-4 text-candy"
+              fill="currentColor"
+              strokeWidth={0}
+              aria-hidden
+            />
             4.8 average from verified orders
           </span>
         }
         action={
-          <ButtonLink to="/reviews" variant="outline" size="sm" className="self-start">
+          <ButtonLink
+            to="/reviews"
+            variant="outline"
+            size="sm"
+            className="self-start"
+          >
             Read all reviews
           </ButtonLink>
         }
@@ -204,16 +344,16 @@ function ReviewsStrip() {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
 export function Home() {
-  useDocumentTitle('')
+  useDocumentTitle("");
   return (
     <>
       <Hero />
       <Categories />
       <ReviewsStrip />
     </>
-  )
+  );
 }
