@@ -22,11 +22,6 @@ export function basePrice(dish: Dish): number {
   return deal ? round(dish.price * (1 - deal.off / 100)) : dish.price
 }
 
-/** Price before the deal, when there is one, for the struck-through figure. */
-export function wasPrice(dish: Dish): number | undefined {
-  return dealFor(dish.slug) ? dish.price : dish.compareAt
-}
-
 export function unitPrice(dish: Dish, size?: string, extras: string[] = []): number {
   const sizeDelta = dish.sizes?.find((s) => s.id === size)?.price ?? 0
   const extrasTotal = extras.reduce((n, id) => n + (dish.extras?.find((e) => e.id === id)?.price ?? 0), 0)
@@ -78,5 +73,3 @@ export function quote(lines: LineInput[], method: Method, promoCode?: string, ti
   const total = round(subtotal - discount + deliveryFee + serviceFee + tax + tip)
   return { subtotal, discount, deliveryFee, serviceFee, tax, tip: round(tip), total, promo, promoError }
 }
-
-export const money = (n: number) => `$${n.toFixed(2)}`

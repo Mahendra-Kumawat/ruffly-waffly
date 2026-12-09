@@ -1,12 +1,10 @@
 # TheSweetStory
 
 TheSweetStory is a dessert site for waffles, pancakes, shakes and cheesecakes,
-with a home page, menu, dish details, reviews, about and location pages:
+with a home page, menu, reviews, about and location pages:
 
 - **Menu** (`/menu`): category filtering with the selected category stored in
   the URL, so a reload or shared link keeps the selection.
-- **Dish pages** (`/menu/:slug`): sizes, extras, kitchen notes and quantity,
-  with the price updating as you build the dish.
 - **Reviews** (`/reviews`, with a review form) and **About** (`/about`, with
   a contact form).
 - **Location** (`/location`): directions to Sector 52, Noida, and daily opening
@@ -23,24 +21,22 @@ bun run typecheck
 
 ## Edit it
 
-- **`src/data.ts` holds shared site details and legacy dish data.** Start there
-  for dish-detail or Worker changes.
+- **`src/data.ts` holds shared site details and Worker catalog data.** Start
+  there for API, pricing or validation changes.
   - `SITE`: name, contact details, hours, delivery fee, free-delivery
     threshold, service fee and tax rates.
-  - `CATEGORIES` and `MENU`: dish-detail and Worker catalog data, with sizes
-    and toppings.
+  - `CATEGORIES` and `MENU`: Worker catalog data, with sizes and toppings.
   - `FLASH_DEALS`: percent discounts used by the shared pricing helpers.
   - `PROMO_CODES`: `FIRSTSTACK` (20% off over $15), `FREESHIP` (free delivery
     over $20) and `BRUNCH10` ($10 off over $50).
   - `HERO`, `STATS`, `REVIEWS`, `ABOUT`, `NAV`, `FOOTER`.
 - **Menu products** (names, prices and images for the category menu) live in
   `src/products.ts`.
-- **Photos for dish details and page artwork** go through `PHOTOS` in
+- **Photos for page artwork** go through `PHOTOS` in
   `src/data.ts`; local images are stored in `public/image/` and
   `public/images/photos/`. Customer avatars are in `public/images/people/`.
 - **Pricing** is in `src/shared/pricing.ts` and **validation** in
-  `src/shared/validation.ts`. Both are shared by the page and the Worker, so
-  what the page shows is what the server charges.
+  `src/shared/validation.ts`, shared by the Worker and forms.
 - **Pages** are in `src/pages/`, routes in `src/App.tsx` (react-router).
   Components live in `src/components/`; the cart, saved dishes and orders
   store is `src/lib/store.tsx`.

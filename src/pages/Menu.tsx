@@ -1,88 +1,103 @@
-import { useSearchParams } from 'react-router'
+import { useSearchParams } from "react-router";
 
-import { PageHeader } from '../components/Layout'
-import { cx, useDocumentTitle } from '../lib/hooks'
-import { PRODUCTS } from '../products'
+import { PageHeader } from "../components/Layout";
+import { cx, useDocumentTitle } from "../lib/hooks";
+import { PRODUCTS } from "../products";
 
-type Product = { name: string; image: string; price: number }
+type Product = { name: string; image: string; price: number };
 
 const SECTIONS: {
-  id: string
-  title: string
-  description: string
-  items: readonly Product[]
+  id: string;
+  title: string;
+  description: string;
+  items: readonly Product[];
 }[] = [
   {
-    id: 'classic',
-    title: 'Classic base',
+    id: "classic",
+    title: "Classic base",
     description:
-      'Golden Belgian-style waffles folded around rich fillings, from smooth Nutella to crunchy Lotus Biscoff.',
+      "Golden Belgian-style waffles folded around rich fillings, from smooth Nutella to crunchy Lotus Biscoff.",
     items: PRODUCTS.classicBase,
   },
   {
-    id: 'chocolate',
-    title: 'Chocolate base',
+    id: "chocolate",
+    title: "Chocolate base",
     description:
-      'Dark cocoa waffles for chocolate lovers, layered with milk, dark and white chocolate, nuts and more.',
+      "Dark cocoa waffles for chocolate lovers, layered with milk, dark and white chocolate, nuts and more.",
     items: PRODUCTS.chocolateBase,
   },
   {
-    id: 'red-velvet',
-    title: 'Red velvet base',
-    description: 'A soft red velvet waffle sandwiched with cream.',
+    id: "red-velvet",
+    title: "Red velvet base",
+    description: "A soft red velvet waffle sandwiched with cream.",
     items: PRODUCTS.redValvetBase,
   },
-]
+];
 
 const COMING_SOON_CATEGORIES = [
-  { id: 'pancakes', title: 'Pancakes' },
-  { id: 'shakes', title: 'Shakes' },
-  { id: 'cheesecakes', title: 'Cheesecakes' },
-]
+  { id: "pancakes", title: "Pancakes" },
+  { id: "shakes", title: "Shakes" },
+  { id: "cheesecakes", title: "Cheesecakes" },
+];
 const CATEGORY_OPTIONS = [
-  { id: 'all', title: 'All' },
-  { id: 'waffles', title: 'Waffles' },
+  { id: "all", title: "All" },
+  { id: "waffles", title: "Waffles" },
   ...COMING_SOON_CATEGORIES,
-]
+];
 const CATEGORY_IMAGES: Record<string, { src: string; alt: string }> = {
-  waffles: { src: '/category/waffle_category.webp', alt: 'Waffle category' },
-  pancakes: { src: '/category/pancake_category.webp', alt: 'Pancake category' },
-  shakes: { src: '/image/milkshake_transparent.webp', alt: 'Milkshake category' },
-  cheesecakes: { src: '/category/chesecake_category.webp', alt: 'Cheesecake category' },
-}
+  waffles: { src: "/category/waffle_category.webp", alt: "Waffle category" },
+  pancakes: { src: "/category/pancake_category.webp", alt: "Pancake category" },
+  shakes: {
+    src: "/image/milkshake_transparent.webp",
+    alt: "Milkshake category",
+  },
+  cheesecakes: {
+    src: "/category/chesecake_category.webp",
+    alt: "Cheesecake category",
+  },
+};
 
 function ProductCard({ product }: { product: Product }) {
   return (
     <li className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-card)] ring-1 ring-line transition hover:shadow-[var(--shadow-float)]">
-      <div className="aspect-[4/3] overflow-hidden bg-card">
+      <div className="aspect-[4/3] overflow-hidden bg-card p-1">
         <img
           src={product.image}
           alt={product.name}
           loading="lazy"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105 rounded-md"
         />
       </div>
       <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-        <h3 className="text-lg leading-snug font-semibold text-ink">{product.name}</h3>
+        <h3 className="text-lg leading-snug font-semibold text-ink">
+          {product.name}
+        </h3>
         <p className="text-base font-medium text-rose">₹{product.price}</p>
       </div>
     </li>
-  )
+  );
 }
 
 export function MenuPage() {
-  useDocumentTitle('Menu')
-  const [params, setParams] = useSearchParams()
-  const selectedCategory = CATEGORY_OPTIONS.find((category) => category.id === params.get('category'))?.id ?? 'all'
-  const categoryImage = CATEGORY_IMAGES[selectedCategory] ?? CATEGORY_IMAGES.waffles
-  const selectedCategoryTitle = CATEGORY_OPTIONS.find((category) => category.id === selectedCategory)?.title ?? 'Waffles'
+  useDocumentTitle("Menu");
+  const [params, setParams] = useSearchParams();
+  const selectedCategory =
+    CATEGORY_OPTIONS.find((category) => category.id === params.get("category"))
+      ?.id ?? "all";
+  const categoryImage =
+    CATEGORY_IMAGES[selectedCategory] ?? CATEGORY_IMAGES.waffles;
+  const selectedCategoryTitle =
+    CATEGORY_OPTIONS.find((category) => category.id === selectedCategory)
+      ?.title ?? "Waffles";
 
-  const selectCategory = (categoryId: (typeof CATEGORY_OPTIONS)[number]['id']) => {
-    const next = new URLSearchParams(params)
-    if (categoryId === 'all') next.delete('category')
-    else next.set('category', categoryId)
-    setParams(next)
-  }
+  const selectCategory = (
+    categoryId: (typeof CATEGORY_OPTIONS)[number]["id"],
+  ) => {
+    const next = new URLSearchParams(params);
+    if (categoryId === "all") next.delete("category");
+    else next.set("category", categoryId);
+    setParams(next);
+  };
 
   return (
     <>
@@ -102,8 +117,14 @@ export function MenuPage() {
               className="aspect-[4/3] w-full object-cover"
             />
             <figcaption className="p-5 text-ink">
-              <p className="text-[13px] font-semibold tracking-[0.12em] text-rose uppercase">Now browsing</p>
-              <h2 className="mt-2 text-[24px] font-semibold text-berry">{selectedCategoryTitle === 'All' ? 'Waffles' : selectedCategoryTitle}</h2>
+              <p className="text-[13px] font-semibold tracking-[0.12em] text-rose uppercase">
+                Now browsing
+              </p>
+              <h2 className="mt-2 text-[24px] font-semibold text-berry">
+                {selectedCategoryTitle === "All"
+                  ? "Waffles"
+                  : selectedCategoryTitle}
+              </h2>
             </figcaption>
           </figure>
         }
@@ -116,10 +137,10 @@ export function MenuPage() {
               aria-pressed={selectedCategory === category.id}
               onClick={() => selectCategory(category.id)}
               className={cx(
-                'round inline-flex min-h-10 items-center rounded-full border px-5 text-[14px] font-medium transition-colors',
+                "round inline-flex min-h-10 items-center rounded-full border px-5 text-[14px] font-medium transition-colors",
                 selectedCategory === category.id
-                  ? 'border-candy bg-candy font-semibold text-ink hov:bg-candy-2'
-                  : 'border-white/35 text-white hov:bg-white/10',
+                  ? "border-candy bg-candy font-semibold text-ink hov:bg-candy-2"
+                  : "border-white/35 text-white hov:bg-white/10",
               )}
             >
               {category.title}
@@ -129,17 +150,25 @@ export function MenuPage() {
       </PageHeader>
 
       <div className="container-page space-y-16 py-14 lg:py-20">
-        {(selectedCategory === 'all' || selectedCategory === 'waffles') && (
-          <section id="waffles" aria-labelledby="waffles-title" className="scroll-mt-24">
+        {(selectedCategory === "all" || selectedCategory === "waffles") && (
+          <section
+            id="waffles"
+            aria-labelledby="waffles-title"
+            className="scroll-mt-24"
+          >
             <div className="mb-8 max-w-2xl">
               <h2 id="waffles-title" className="text-3xl font-bold text-berry">
                 Waffles
               </h2>
               <p className="mt-2 leading-relaxed text-muted">
-                Choose from classic fillings, chocolate favorites, and red velvet waffles.
+                Choose from classic fillings, chocolate favorites, and red
+                velvet waffles.
               </p>
             </div>
-            <nav aria-label="Waffle bases" className="mb-8 flex flex-wrap gap-3">
+            <nav
+              aria-label="Waffle bases"
+              className="mb-8 flex flex-wrap gap-3"
+            >
               {SECTIONS.map((section) => (
                 <a
                   key={section.id}
@@ -152,12 +181,22 @@ export function MenuPage() {
             </nav>
             <div className="space-y-14">
               {SECTIONS.map((section) => (
-                <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="scroll-mt-24">
+                <section
+                  key={section.id}
+                  id={section.id}
+                  aria-labelledby={`${section.id}-title`}
+                  className="scroll-mt-24"
+                >
                   <div className="mb-6 max-w-2xl">
-                    <h3 id={`${section.id}-title`} className="text-2xl font-bold text-berry">
+                    <h3
+                      id={`${section.id}-title`}
+                      className="text-2xl font-bold text-berry"
+                    >
                       {section.title}
                     </h3>
-                    <p className="mt-2 leading-relaxed text-muted">{section.description}</p>
+                    <p className="mt-2 leading-relaxed text-muted">
+                      {section.description}
+                    </p>
                   </div>
                   <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {section.items.map((product) => (
@@ -170,20 +209,31 @@ export function MenuPage() {
           </section>
         )}
 
-        {COMING_SOON_CATEGORIES.filter((category) => selectedCategory === 'all' || selectedCategory === category.id).map(
-          (category) => (
-            <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`} className="scroll-mt-24">
-              <h2 id={`${category.id}-title`} className="text-3xl font-bold text-berry">
-                {category.title}
-              </h2>
-              <div className="mt-5 rounded-[var(--radius-md)] border border-line bg-card px-6 py-10 text-center shadow-[var(--shadow-card)]">
-                <p className="text-xl font-semibold text-berry">Coming soon</p>
-                <p className="mt-2 leading-relaxed text-muted">We’re preparing this category. Check back soon.</p>
-              </div>
-            </section>
-          ),
-        )}
+        {COMING_SOON_CATEGORIES.filter(
+          (category) =>
+            selectedCategory === "all" || selectedCategory === category.id,
+        ).map((category) => (
+          <section
+            key={category.id}
+            id={category.id}
+            aria-labelledby={`${category.id}-title`}
+            className="scroll-mt-24"
+          >
+            <h2
+              id={`${category.id}-title`}
+              className="text-3xl font-bold text-berry"
+            >
+              {category.title}
+            </h2>
+            <div className="mt-5 rounded-[var(--radius-md)] border border-line bg-card px-6 py-10 text-center shadow-[var(--shadow-card)]">
+              <p className="text-xl font-semibold text-berry">Coming soon</p>
+              <p className="mt-2 leading-relaxed text-muted">
+                We’re preparing this category. Check back soon.
+              </p>
+            </div>
+          </section>
+        ))}
       </div>
     </>
-  )
+  );
 }
