@@ -27,8 +27,6 @@ bun run typecheck
     threshold, service fee and tax rates.
   - `CATEGORIES` and `MENU`: Worker catalog data, with sizes and toppings.
   - `FLASH_DEALS`: percent discounts used by the shared pricing helpers.
-  - `PROMO_CODES`: `FIRSTSTACK` (20% off over $15), `FREESHIP` (free delivery
-    over $20) and `BRUNCH10` ($10 off over $50).
   - `HERO`, `STATS`, `REVIEWS`, `ABOUT`, `NAV`, `FOOTER`.
 - **Menu products** (names, prices and images for the category menu) live in
   `src/products.ts`.
@@ -38,8 +36,9 @@ bun run typecheck
 - **Pricing** is in `src/shared/pricing.ts` and **validation** in
   `src/shared/validation.ts`, shared by the Worker and forms.
 - **Pages** are in `src/pages/`, routes in `src/App.tsx` (react-router).
-  Components live in `src/components/`; the cart, saved dishes and orders
-  store is `src/lib/store.tsx`.
+  Components live in `src/components/`; cart, saved dishes and orders are kept
+  in React state by `src/lib/store.tsx` and reset when the page reloads.
+  Submitted reviews are also kept in page state only and reset on reload.
 
 ### Worker routes (`src/worker/index.ts`)
 
@@ -47,7 +46,6 @@ bun run typecheck
 | --- | --- | --- |
 | `GET /api/health` | Health check | `200 { ok: true }` |
 | `GET /api/menu` | Dishes with live prices | `200` |
-| `POST /api/promo` | Checks a code against a cart | `200` with the discount, `422` with the reason |
 | `POST /api/orders` | Validates and prices an order | `201` with a reference and the server's quote, `422` with `fieldErrors` |
 | `POST /api/reviews`, `/api/contact`, `/api/subscribe` | Form submissions | `201`, or `422` with `fieldErrors` |
 

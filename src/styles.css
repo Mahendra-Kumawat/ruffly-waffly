@@ -32,10 +32,10 @@
   --color-rose-2: #db2777; /* rose hover */
   --color-candy: #ffb3d9; /* primary CTA, display accent, discount badges */
   --color-candy-2: #ffc7e3; /* candy hover */
-  --color-candy-soft: #ffe0ef; /* soft pink promo card, notices */
+  --color-candy-soft: #ffe0ef; /* soft pink surfaces, notices */
   --color-blush: #fbcfe8; /* category band */
   --color-blush-soft: #fce7f3; /* chips, selected rows */
-  --color-coral: #e11d48; /* promo card, large display only */
+  --color-coral: #e11d48; /* accent, large display only */
   --color-coral-ink: #be123c; /* small rose-red text: errors, strike prices on white */
 
   /* Neutrals */
@@ -53,7 +53,7 @@
   --radius-xs: 10px;
   --radius-sm: 14px; /* inputs in dense rows, small tiles */
   --radius-md: 20px; /* dish cards, category tiles */
-  --radius-lg: 28px; /* promo cards, dialogs */
+  --radius-lg: 28px; /* large cards, dialogs */
   --radius-xl: 40px; /* bands */
 
   --shadow-card: 0 1px 2px rgb(36 14 26 / 0.04), 0 10px 30px -14px rgb(36 14 26 / 0.16);

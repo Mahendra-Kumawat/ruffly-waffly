@@ -35,21 +35,21 @@ const SECTIONS: {
 ];
 
 const COMING_SOON_CATEGORIES = [
-  { id: "pancakes", title: "Pancakes" },
-  { id: "shakes", title: "Shakes" },
   { id: "cheesecakes", title: "Cheesecakes" },
 ];
 const CATEGORY_OPTIONS = [
   { id: "all", title: "All" },
   { id: "waffles", title: "Waffles" },
+  { id: "pancakes", title: "Pancakes" },
+  { id: "shakes", title: "Shakes" },
   ...COMING_SOON_CATEGORIES,
 ];
 const CATEGORY_IMAGES: Record<string, { src: string; alt: string }> = {
   waffles: { src: "/category/waffle_category.webp", alt: "Waffle category" },
   pancakes: { src: "/category/pancake_category.webp", alt: "Pancake category" },
   shakes: {
-    src: "/image/milkshake_transparent.webp",
-    alt: "Milkshake category",
+    src: "/image/straberry_shake.webp",
+    alt: "Strawberry thick shake",
   },
   cheesecakes: {
     src: "/category/chesecake_category.webp",
@@ -96,7 +96,7 @@ export function MenuPage() {
     const next = new URLSearchParams(params);
     if (categoryId === "all") next.delete("category");
     else next.set("category", categoryId);
-    setParams(next);
+    setParams(next)
   };
 
   return (
@@ -104,10 +104,32 @@ export function MenuPage() {
       <PageHeader
         title={
           <>
-            Our <span className="text-candy">menu</span>
+            <span className="block text-center lg:text-left">
+              Our <span className="text-candy">Menu</span>
+            </span>
           </>
         }
-        body="Waffle sandwiches made to order, with more sweet favorites coming soon."
+        body={
+          <>
+            <span className="block text-lg font-semibold text-white text-center lg:text-left">
+              A Little Something for Every Sweet Craving.
+            </span>
+            <span className="mt-3 block text-center lg:text-left">
+              From golden waffle sandwiches to fluffy pancake favourites,
+              explore a collection of delicious treats made fresh to order.
+              Discover rich chocolate flavours, delightful toppings and sweet
+              combinations crafted to make every bite special.
+            </span>
+            <span className="mt-3 block text-center lg:text-left">
+              Whether you're in the mood for a little indulgence or looking for
+              your new favourite dessert, there's a sweet story waiting for you.
+            </span>
+            <strong className="mt-4 block text-white text-center lg:text-left">
+              Made fresh. Served warm. Always delicious.
+            </strong>
+          </>
+        }
+        bodyClassName="mx-auto text-center lg:mx-0 lg:text-left"
         media={
           <figure className="overflow-hidden rounded-[var(--radius-lg)] border border-white/20 bg-white shadow-[var(--shadow-float)]">
             <img
@@ -129,7 +151,10 @@ export function MenuPage() {
           </figure>
         }
       >
-        <nav aria-label="Menu categories" className="mt-8 flex flex-wrap gap-3">
+        <nav
+          aria-label="Menu categories"
+          className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start"
+        >
           {CATEGORY_OPTIONS.map((category) => (
             <button
               key={category.id}
@@ -206,6 +231,52 @@ export function MenuPage() {
                 </section>
               ))}
             </div>
+          </section>
+        )}
+
+        {(selectedCategory === "all" || selectedCategory === "pancakes") && (
+          <section
+            id="pancakes"
+            aria-labelledby="pancakes-title"
+            className="scroll-mt-24"
+          >
+            <div className="mb-8 max-w-2xl">
+              <h2 id="pancakes-title" className="text-3xl font-bold text-berry">
+                Pancakes
+              </h2>
+              <p className="mt-2 leading-relaxed text-muted">
+                Explore our mini pancakes, from fruity favorites to rich
+                chocolate and red velvet.
+              </p>
+            </div>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {PRODUCTS.pancakeBase.map((product) => (
+                <ProductCard key={product.name} product={product} />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(selectedCategory === "all" || selectedCategory === "shakes") && (
+          <section
+            id="shakes"
+            aria-labelledby="shakes-title"
+            className="scroll-mt-24"
+          >
+            <div className="mb-8 max-w-2xl">
+              <h2 id="shakes-title" className="text-3xl font-bold text-berry">
+                Shakes
+              </h2>
+              <p className="mt-2 leading-relaxed text-muted">
+                Cool, creamy favourites in strawberry, vanilla, KitKat, Lotus
+                Biscoff, and Nutella.
+              </p>
+            </div>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {PRODUCTS.shakesBase.map((product) => (
+                <ProductCard key={product.name} product={product} />
+              ))}
+            </ul>
           </section>
         )}
 

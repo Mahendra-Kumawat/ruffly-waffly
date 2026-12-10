@@ -1,13 +1,9 @@
-// Shared site, dish and promo data used by the pages and Worker.
+// Shared site and dish data used by the pages and Worker.
 
 export const SITE = {
   name: "TheSweetStory",
   address: "Sector 52, Noida, Uttar Pradesh, India",
   hours: [{ days: "Every day", time: "5:00 PM – 11:00 PM" }],
-  deliveryFee: 2.99,
-  freeDeliveryOver: 30,
-  serviceFeeRate: 0.05,
-  taxRate: 0.0863,
 };
 
 // ---------------------------------------------------------------------------
@@ -97,8 +93,8 @@ export const PHOTOS = {
     "Milkshake topped with whipped cream",
   ),
   heroMilkshake: uploadedPhoto(
-    "milkshake_transparent",
-    "Transparent milkshake topped with whipped cream",
+    "straberry_shake",
+    "Strawberry thick shake",
   ),
   mapleLatte: uploadedPhoto(
     "milkshake_transparent",
@@ -130,18 +126,10 @@ export const CATEGORIES: Category[] = [
   { id: "shakes", name: "Thick Shakes", photo: "caramelShake" },
 ];
 
-export type DietTag = "vegetarian" | "vegan" | "spicy" | "gluten-free";
-export const DIET_LABELS: Record<DietTag, string> = {
-  vegetarian: "Vegetarian",
-  vegan: "Vegan",
-  spicy: "Spicy",
-  "gluten-free": "Gluten free",
-};
 
 export interface Option {
   id: string;
   label: string;
-  price: number; // added to the base price
 }
 
 export interface Dish {
@@ -150,43 +138,35 @@ export interface Dish {
   category: CategoryId;
   photo: PhotoKey;
   price: number;
-  compareAt?: number;
-  rating: number;
-  reviews: number;
-  minutes: number;
-  calories?: number;
-  description: string;
-  diet: DietTag[];
-  popular?: boolean;
   sizes?: Option[];
   extras?: Option[];
 }
 
 const stackSizes: Option[] = [
-  { id: "single", label: "Single", price: 0 },
-  { id: "double", label: "Double stack", price: 4 },
+  { id: "single", label: "Single" },
+  { id: "double", label: "Double stack" },
 ];
 const cupSizes: Option[] = [
-  { id: "regular", label: "Regular", price: 0 },
-  { id: "large", label: "Large", price: 1.5 },
+  { id: "regular", label: "Regular" },
+  { id: "large", label: "Large" },
 ];
 const waffleToppings: Option[] = [
-  { id: "cream", label: "Whipped cream", price: 0.75 },
-  { id: "strawberries", label: "Fresh strawberries", price: 1.5 },
-  { id: "chocolate", label: "Hot chocolate sauce", price: 1 },
-  { id: "ice-cream", label: "Vanilla ice cream", price: 2 },
-  { id: "caramel", label: "Salted caramel", price: 1 },
+  { id: "cream", label: "Whipped cream" },
+  { id: "strawberries", label: "Fresh strawberries" },
+  { id: "chocolate", label: "Hot chocolate sauce" },
+  { id: "ice-cream", label: "Vanilla ice cream" },
+  { id: "caramel", label: "Salted caramel" },
 ];
 
 const miniSizes: Option[] = [
-  { id: "cup", label: "Cup (12)", price: 0 },
-  { id: "bucket", label: "Bucket (24)", price: 4.5 },
+  { id: "cup", label: "Cup (12)" },
+  { id: "bucket", label: "Bucket (24)" },
 ];
 const miniToppings: Option[] = [
-  { id: "chocolate", label: "Chocolate sauce", price: 0.75 },
-  { id: "biscoff", label: "Biscoff drizzle", price: 1 },
-  { id: "strawberries", label: "Fresh strawberries", price: 1.5 },
-  { id: "ice-cream", label: "Vanilla ice cream", price: 2 },
+  { id: "chocolate", label: "Chocolate sauce" },
+  { id: "biscoff", label: "Biscoff drizzle" },
+  { id: "strawberries", label: "Fresh strawberries" },
+  { id: "ice-cream", label: "Vanilla ice cream" },
 ];
 
 export const MENU: Dish[] = [
@@ -196,14 +176,6 @@ export const MENU: Dish[] = [
     category: "belgian",
     photo: "classicWaffle",
     price: 8.5,
-    rating: 4.8,
-    reviews: 982,
-    minutes: 10,
-    calories: 520,
-    description:
-      "A deep-pocketed Belgian waffle with a crisp golden crust and a light, airy centre, finished with butter and warm maple syrup.",
-    diet: ["vegetarian"],
-    popular: true,
     sizes: stackSizes,
     extras: waffleToppings,
   },
@@ -213,12 +185,6 @@ export const MENU: Dish[] = [
     category: "belgian",
     photo: "caramelDrizzledWaffles",
     price: 9.5,
-    rating: 0,
-    reviews: 0,
-    minutes: 10,
-    description:
-      "Golden Belgian waffles finished with a generous caramel drizzle and a light dusting of sugar.",
-    diet: ["vegetarian"],
     sizes: stackSizes,
     extras: waffleToppings,
   },
@@ -228,12 +194,6 @@ export const MENU: Dish[] = [
     category: "belgian",
     photo: "darkAndWhiteFantasyWaffle",
     price: 10.95,
-    rating: 0,
-    reviews: 0,
-    minutes: 12,
-    description:
-      "Rich chocolate waffles layered with smooth white cream for a dark-and-white dessert fantasy.",
-    diet: ["vegetarian"],
     sizes: stackSizes,
     extras: waffleToppings,
   },
@@ -243,12 +203,6 @@ export const MENU: Dish[] = [
     category: "belgian",
     photo: "nakedNutellaWaffle",
     price: 10.5,
-    rating: 0,
-    reviews: 0,
-    minutes: 10,
-    description:
-      "A warm waffle filled with smooth Nutella and finished simply with a dusting of sugar.",
-    diet: ["vegetarian"],
     sizes: stackSizes,
     extras: waffleToppings,
   },
@@ -258,14 +212,6 @@ export const MENU: Dish[] = [
     category: "belgian",
     photo: "strawberryWaffle",
     price: 10.95,
-    rating: 4.9,
-    reviews: 721,
-    minutes: 12,
-    calories: 610,
-    description:
-      "Our classic waffle piled with vanilla whipped cream, slow-cooked strawberry compote and fresh strawberries.",
-    diet: ["vegetarian"],
-    popular: true,
     sizes: stackSizes,
     extras: waffleToppings.filter((e) => e.id !== "strawberries"),
   },
@@ -275,13 +221,6 @@ export const MENU: Dish[] = [
     category: "belgian",
     photo: "redVelvetWaffle",
     price: 11.5,
-    rating: 4.7,
-    reviews: 388,
-    minutes: 12,
-    calories: 640,
-    description:
-      "Cocoa-rich red velvet batter baked crisp, then zigzagged with tangy cream cheese drizzle and finished with velvet crumb.",
-    diet: ["vegetarian"],
     sizes: stackSizes,
     extras: waffleToppings,
   },
@@ -292,12 +231,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "biscoffMiniPancakes",
     price: 8.95,
-    rating: 0,
-    reviews: 0,
-    minutes: 8,
-    description:
-      "Soft mini pancakes drizzled with Biscoff spread and finished with a little biscuit crumble.",
-    diet: ["vegetarian"],
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -307,14 +240,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniMapleClassic",
     price: 6.95,
-    rating: 4.8,
-    reviews: 764,
-    minutes: 8,
-    calories: 430,
-    description:
-      "The one that started it all. Petite pancakes baked to order, brushed with warm maple syrup and finished with cultured butter and toasted pecans.",
-    diet: ["vegetarian"],
-    popular: true,
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -324,14 +249,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniNutellaLuxe",
     price: 8.5,
-    rating: 4.9,
-    reviews: 921,
-    minutes: 8,
-    calories: 520,
-    description:
-      "A cup of golden mini pancakes under a blanket of warm Nutella, whipped cream, chocolate shavings and a whole roasted hazelnut.",
-    diet: ["vegetarian"],
-    popular: true,
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -341,13 +258,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniMangoBliss",
     price: 8.95,
-    rating: 4.7,
-    reviews: 438,
-    minutes: 9,
-    calories: 480,
-    description:
-      "Mini pancakes layered with ripe alphonso mango, a pour of mango coulis and vanilla cream, finished with fresh mint.",
-    diet: ["vegetarian"],
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -357,14 +267,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniOreoDream",
     price: 7.95,
-    rating: 4.8,
-    reviews: 651,
-    minutes: 8,
-    calories: 510,
-    description:
-      "Mini pancakes drenched in cookies-and-cream sauce, crushed chocolate cookie crumb, whipped cream and a whole cookie on top.",
-    diet: ["vegetarian"],
-    popular: true,
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -374,13 +276,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniRedVelvetRoyale",
     price: 9.25,
-    rating: 4.8,
-    reviews: 389,
-    minutes: 10,
-    calories: 540,
-    description:
-      "Cocoa red velvet mini pancakes, still warm from the pan, zigzagged with tangy cream cheese frosting and finished with velvet crumb.",
-    diet: ["vegetarian"],
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -390,15 +285,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniRoyalPancake",
     price: 12.5,
-    compareAt: 14.5,
-    rating: 5,
-    reviews: 1208,
-    minutes: 12,
-    calories: 610,
-    description:
-      "Our signature. Mini pancakes layered with vanilla cream, salted caramel, strawberries and blueberries, crowned with chocolate and a flake of edible gold.",
-    diet: ["vegetarian"],
-    popular: true,
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -408,13 +294,6 @@ export const MENU: Dish[] = [
     category: "mini",
     photo: "miniAlmondPraline",
     price: 9.5,
-    rating: 4.9,
-    reviews: 356,
-    minutes: 9,
-    calories: 500,
-    description:
-      "Mini pancakes with shards of almond praline, salted caramel and toasted flaked almonds, dusted with icing sugar.",
-    diet: ["vegetarian"],
     sizes: miniSizes,
     extras: miniToppings,
   },
@@ -424,13 +303,6 @@ export const MENU: Dish[] = [
     category: "shakes",
     photo: "caramelShake",
     price: 5.5,
-    rating: 4.7,
-    reviews: 298,
-    minutes: 5,
-    calories: 480,
-    description:
-      "Thick salted caramel milkshake topped with whipped cream, caramel drizzle and a chocolate shard.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -439,13 +311,6 @@ export const MENU: Dish[] = [
     category: "shakes",
     photo: "caramelShake",
     price: 5.95,
-    rating: 4.8,
-    reviews: 342,
-    minutes: 5,
-    calories: 510,
-    description:
-      "Rich Belgian chocolate blended thick with vanilla ice cream, topped with whipped cream and chocolate curls.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -454,13 +319,6 @@ export const MENU: Dish[] = [
     category: "shakes",
     photo: "caramelShake",
     price: 5.5,
-    rating: 4.6,
-    reviews: 275,
-    minutes: 5,
-    calories: 460,
-    description:
-      "Fresh strawberries blended with vanilla ice cream into a thick, creamy shake finished with strawberry drizzle.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -469,13 +327,6 @@ export const MENU: Dish[] = [
     category: "shakes",
     photo: "caramelShake",
     price: 6.25,
-    rating: 4.9,
-    reviews: 410,
-    minutes: 5,
-    calories: 540,
-    description:
-      "Crushed Oreo cookies blended with vanilla ice cream, topped with whipped cream and a whole cookie.",
-    diet: ["vegetarian"],
     sizes: cupSizes,
   },
   {
@@ -484,13 +335,6 @@ export const MENU: Dish[] = [
     category: "shakes",
     photo: "caramelShake",
     price: 5.95,
-    rating: 4.7,
-    reviews: 318,
-    minutes: 5,
-    calories: 430,
-    description:
-      "Ripe alphonso mango blended with milk and a scoop of vanilla ice cream, finished with mango coulis.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -499,13 +343,6 @@ export const MENU: Dish[] = [
     category: "cold-coffee",
     photo: "mapleLatte",
     price: 4.95,
-    rating: 4.5,
-    reviews: 214,
-    minutes: 5,
-    calories: 180,
-    description:
-      "Double espresso shaken with maple syrup and milk over ice, finished with a light dusting of cinnamon.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -514,13 +351,6 @@ export const MENU: Dish[] = [
     category: "cold-coffee",
     photo: "mapleLatte",
     price: 4.5,
-    rating: 4.6,
-    reviews: 386,
-    minutes: 4,
-    calories: 160,
-    description:
-      "Chilled double-shot espresso with cold milk and a touch of sugar, served over ice. Simple and refreshing.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -529,13 +359,6 @@ export const MENU: Dish[] = [
     category: "cold-coffee",
     photo: "mapleLatte",
     price: 5.25,
-    rating: 4.7,
-    reviews: 263,
-    minutes: 5,
-    calories: 210,
-    description:
-      "Cold brew coffee infused with roasted hazelnut syrup, blended with milk and served over crushed ice.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -544,13 +367,6 @@ export const MENU: Dish[] = [
     category: "cold-coffee",
     photo: "mapleLatte",
     price: 5.5,
-    rating: 4.8,
-    reviews: 329,
-    minutes: 5,
-    calories: 250,
-    description:
-      "Espresso blended with Belgian chocolate and cold milk, topped with whipped cream and cocoa powder.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
   {
@@ -559,13 +375,6 @@ export const MENU: Dish[] = [
     category: "cold-coffee",
     photo: "mapleLatte",
     price: 4.95,
-    rating: 4.5,
-    reviews: 198,
-    minutes: 4,
-    calories: 190,
-    description:
-      "Smooth cold brew with vanilla bean syrup, milk and ice, finished with a swirl of vanilla cream.",
-    diet: ["vegetarian", "gluten-free"],
     sizes: cupSizes,
   },
 ];
@@ -591,60 +400,11 @@ export interface Deal {
   off: number; // percent off the dish's base price
 }
 
-export const FLASH_DEALS: Deal[] = [
-  { slug: "strawberry-cream-waffle", off: 45 },
-  { slug: "mh-nutella-luxe", off: 40 },
-  { slug: "classic-belgian-waffle", off: 50 },
-  { slug: "salted-caramel-shake", off: 30 },
-  { slug: "mh-royal-pancake", off: 35 },
-];
 
 export const STATS = [
   { value: String(MENU.length), label: "menu favourites" },
   { value: String(CATEGORIES.length), label: "signature categories" },
 ];
-
-// ---------------------------------------------------------------------------
-// Offers and promo codes (the Worker validates these)
-
-export interface PromoCode {
-  code: string;
-  kind: "percent" | "flat" | "delivery";
-  value: number;
-  minSubtotal: number;
-  title: string;
-  detail: string;
-}
-
-export const PROMO_CODES: PromoCode[] = [
-  {
-    code: "FIRSTSTACK",
-    kind: "percent",
-    value: 20,
-    minSubtotal: 15,
-    title: "20% off your first stack",
-    detail: "On orders over $15.",
-  },
-  {
-    code: "FREESHIP",
-    kind: "delivery",
-    value: 0,
-    minSubtotal: 20,
-    title: "Free delivery",
-    detail: "On orders over $20, any day.",
-  },
-  {
-    code: "BRUNCH10",
-    kind: "flat",
-    value: 10,
-    minSubtotal: 50,
-    title: "$10 off a brunch table",
-    detail: "On orders over $50. Perfect for the whole family.",
-  },
-];
-
-export const findPromo = (code: string) =>
-  PROMO_CODES.find((p) => p.code === code.trim().toUpperCase());
 
 // ---------------------------------------------------------------------------
 // Reviews

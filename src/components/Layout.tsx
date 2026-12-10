@@ -79,12 +79,14 @@ export function PageHeader({
   children,
   crumb,
   media,
+  bodyClassName,
 }: {
   title: ReactNode
   body?: ReactNode
   children?: ReactNode
   crumb?: ReactNode
   media?: ReactNode
+  bodyClassName?: string
 }) {
   return (
     <section className="on-dark doodles relative overflow-hidden bg-berry text-white">
@@ -97,7 +99,16 @@ export function PageHeader({
         <div>
           {crumb && <div className="mb-4 text-[14px] text-on-berry-muted">{crumb}</div>}
           <h1 className="max-w-[760px] text-[clamp(2.4rem,1.4rem+3vw,4rem)] leading-[1.04] font-bold">{title}</h1>
-          {body && <p className="mt-4 max-w-[560px] text-[17px] leading-relaxed text-on-berry-muted">{body}</p>}
+          {body && (
+            <p
+              className={cx(
+                "mt-4 max-w-[560px] text-[17px] leading-relaxed text-on-berry-muted",
+                bodyClassName,
+              )}
+            >
+              {body}
+            </p>
+          )}
           {children}
         </div>
         {media && <div className="mx-auto w-full max-w-[460px] lg:max-w-none">{media}</div>}

@@ -1,6 +1,6 @@
 import { ArrowRight, Star } from "lucide-react";
-import { motion } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { ButtonLink } from "../components/Button";
@@ -14,9 +14,10 @@ import {
   Tilt3D,
 } from "../components/Display";
 import { HERO, REVIEWS } from "../data";
-import { cx, useDocumentTitle } from "../lib/hooks";
+import { cx, useDocumentTitle, useReducedMotion } from "../lib/hooks";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+let hasShownWelcomeSplash = false;
 
 const HERO_TREATS = [
   {
@@ -32,7 +33,7 @@ const HERO_TREATS = [
   {
     label: "Thick shakes",
     photo: "heroMilkshake",
-    alt: "Transparent milkshake topped with whipped cream",
+    alt: "Strawberry thick shake",
   },
 ] as const;
 
@@ -243,7 +244,7 @@ const MENU_CATEGORIES = [
     id: "shakes",
     title: "Shakes",
     description: "Cool, creamy shakes are coming soon.",
-    image: "/image/milkshake_transparent.webp",
+    image: "/image/straberry_shake.webp",
   },
   {
     id: "cheesecakes",
@@ -349,8 +350,61 @@ function ReviewsStrip() {
 
 export function Home() {
   useDocumentTitle("");
+  const reducedMotion = useReducedMotion();
+  const [showSplash, setShowSplash] = useState(
+    () => !hasShownWelcomeSplash && !reducedMotion,
+  );
+
+  useEffect(() => {
+    hasShownWelcomeSplash = true;
+
+    if (reducedMotion) {
+      setShowSplash(false);
+      return;
+    }
+
+    if (!showSplash) return;
+
+    const timeout = window.setTimeout(() => setShowSplash(false), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [reducedMotion, showSplash]);
+
   return (
     <>
+      <AnimatePresence>
+        {showSplash && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            className="fixed inset-0 z-[100] grid place-items-center bg-berry px-6 text-center text-white"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.1, ease }}
+            >
+              <p className="text-3xl md:text-5xl font-semibold tracking-[0.2em] text-on-berry-muted uppercase">
+                Welcome to
+              </p>
+              <h1 className="mt-3 text-5xl md:text-7xl font-bold tracking-tight sm:text-7xl">
+                <span className="text-candy">The</span>
+                <span className="italic">SweetStory</span>
+              </h1>
+              <motion.div
+                aria-hidden="true"
+                className="mx-auto mt-7 size-2 rounded-full bg-candy"
+                initial={{ scale: 0 }}
+                animate={{ scale: [0, 1.35, 1] }}
+                transition={{ duration: 0.65, delay: 0.35, ease }}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <Hero />
       <Categories />
       <ReviewsStrip />

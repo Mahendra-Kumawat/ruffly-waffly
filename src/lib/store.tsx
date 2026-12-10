@@ -1,9 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
 import { bySlug, type Dish } from '../data'
-import { unitPrice, type Method, type Quote } from '../shared/pricing'
 
-// Cart, saved dishes and past orders, all kept in this browser's localStorage.
+// Cart, saved dishes and past orders live in memory for the current page session.
 
 export interface CartLine {
   id: string
@@ -16,47 +15,26 @@ export interface CartLine {
 
 export interface CartItem extends CartLine {
   dish: Dish
-  unit: number
 }
 
 export interface OrderLine {
   slug: string
   name: string
   quantity: number
-  unit: number
   options: string
 }
 
 export interface Order {
   reference: string
   createdAt: number
-  method: Method
+  method: 'delivery' | 'pickup'
   name: string
   phone: string
   address?: string
   slot: string
   payment: string
   lines: OrderLine[]
-  quote: Omit<Quote, 'promo' | 'promoError'> & { promo?: string }
   review?: boolean
-}
-
-const KEYS = { cart: 'waffly-cart', saved: 'waffly-saved', orders: 'waffly-orders' }
-
-function load<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? (JSON.parse(raw) as T) : fallback
-  } catch {
-    return fallback
-  }
-}
-function save(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Private mode or full storage: the app still works for this visit.
-  }
 }
 
 export const lineId = (slug: string, size: string | undefined, extras: string[], notes?: string) =>
@@ -76,7 +54,6 @@ export function describeOptions(dish: Dish, size?: string, extras: string[] = []
 interface StoreState {
   items: CartItem[]
   count: number
-  subtotal: number
   cartOpen: boolean
   setCartOpen: (open: boolean) => void
   add: (dish: Dish, opts?: { size?: string; extras?: string[]; notes?: string; quantity?: number; open?: boolean }) => void
@@ -92,14 +69,10 @@ interface StoreState {
 const StoreContext = createContext<StoreState | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>(() => load<CartLine[]>(KEYS.cart, []).filter((l) => bySlug(l.slug)))
-  const [saved, setSaved] = useState<string[]>(() => load<string[]>(KEYS.saved, []))
-  const [orders, setOrders] = useState<Order[]>(() => load<Order[]>(KEYS.orders, []))
+  const [lines, setLines] = useState<CartLine[]>([])
+  const [saved, setSaved] = useState<string[]>([])
+  const [orders, setOrders] = useState<Order[]>([])
   const [cartOpen, setCartOpen] = useState(false)
-
-  useEffect(() => save(KEYS.cart, lines), [lines])
-  useEffect(() => save(KEYS.saved, saved), [saved])
-  useEffect(() => save(KEYS.orders, orders), [orders])
 
   const add = useCallback<StoreState['add']>((dish, opts = {}) => {
     const size = opts.size ?? dish.sizes?.[0]?.id
@@ -123,14 +96,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const markReviewed = useCallback((reference: string) => setOrders((prev) => prev.map((o) => (o.reference === reference ? { ...o, review: true } : o))), [])
 
   const value = useMemo<StoreState>(() => {
-    const items = lines.map((l) => {
-      const dish = bySlug(l.slug)!
-      return { ...l, dish, unit: unitPrice(dish, l.size, l.extras) }
-    })
+    const items = lines.map((l) => ({ ...l, dish: bySlug(l.slug)! }))
     return {
       items,
       count: items.reduce((n, l) => n + l.quantity, 0),
-      subtotal: Math.round(items.reduce((n, l) => n + l.unit * l.quantity, 0) * 100) / 100,
       cartOpen,
       setCartOpen,
       add,

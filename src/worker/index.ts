@@ -1,11 +1,8 @@
 import { Hono } from 'hono'
 
 import { CATEGORIES, MENU } from '../data'
-import { basePrice, promoProblem, quote, type LineInput, type Method } from '../shared/pricing'
-import { findPromo } from '../data'
 import {
   validateContact,
-  validateLines,
   validateOrder,
   validateReview,
   validateSubscribe,
@@ -40,26 +37,9 @@ app.get('/api/health', (c) => c.json({ ok: true }))
 app.get('/api/menu', (c) =>
   c.json({
     categories: CATEGORIES,
-    dishes: MENU.map((d) => ({ slug: d.slug, name: d.name, category: d.category, price: basePrice(d), listPrice: d.price })),
+    dishes: MENU.map((d) => ({ slug: d.slug, name: d.name, category: d.category, price: d.price, listPrice: d.price })),
   }),
 )
-
-// Check a promo code against a cart. 200 with the discount, 422 when the code
-// cannot be used yet (with the reason), 400 for a malformed body.
-app.post('/api/promo', async (c) => {
-  const body = await readBody(c.req.raw)
-  if (!body) return badJson()
-  const code = typeof body.code === 'string' ? body.code : ''
-  const method: Method = body.method === 'pickup' ? 'pickup' : 'delivery'
-  const linesError = validateLines(body.lines)
-  if (linesError) return invalid({ lines: linesError })
-  const lines = body.lines as LineInput[]
-  const promo = findPromo(code)
-  const problem = promoProblem(promo, quote(lines, method).subtotal, method)
-  if (problem) return invalid({ code: problem })
-  const q = quote(lines, method, code)
-  return c.json({ ok: true, code: promo!.code, title: promo!.title, discount: q.discount, deliveryFee: q.deliveryFee })
-})
 
 // Demo checkout: validates the order, prices it here (never trusting the
 // browser's totals) and returns a reference.
@@ -67,17 +47,8 @@ app.post('/api/orders', async (c) => {
   const body = await readBody(c.req.raw)
   if (!body) return badJson()
   const errors = validateOrder(body)
-  const method = body.method as Method
-  const lines = (body.lines ?? []) as LineInput[]
-  let promoCode: string | undefined
-  if (!errors.lines && typeof body.promo === 'string' && body.promo.trim()) {
-    const problem = promoProblem(findPromo(body.promo), quote(lines, method).subtotal, method)
-    if (problem) errors.promo = problem
-    else promoCode = body.promo
-  }
   if (Object.keys(errors).length) return invalid(errors)
-  const q = quote(lines, method, promoCode, Number(body.tip ?? 0))
-  return c.json({ ok: true, reference: reference('FF'), quote: { ...q, promo: q.promo?.code } }, 201)
+  return c.json({ ok: true, reference: reference('FF') }, 201)
 })
 
 app.post('/api/reviews', async (c) => {

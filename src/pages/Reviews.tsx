@@ -12,7 +12,6 @@ import { postJson, useDocumentTitle } from '../lib/hooks'
 import { useStore } from '../lib/store'
 import { validateReview, type FieldErrors } from '../shared/validation'
 
-const KEY = 'waffly-reviews'
 const REVIEW_PROMPTS = ['Taste', 'Texture', 'Portion', 'Presentation'] as const
 const REVIEW_LIMIT = 600
 
@@ -22,19 +21,11 @@ const canAddPrompt = (body: string, prompt: string) => {
   return !body.split('\n').some((line) => line.startsWith(starter)) && trimmedBody.length + (trimmedBody ? 1 : 0) + starter.length <= REVIEW_LIMIT
 }
 
-function loadMine(): Review[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]') as Review[]
-  } catch {
-    return []
-  }
-}
-
 export function ReviewsPage() {
   useDocumentTitle('Reviews')
   const [params] = useSearchParams()
   const { markReviewed } = useStore()
-  const [mine, setMine] = useState<Review[]>(loadMine)
+  const [mine, setMine] = useState<Review[]>([])
   const [filter, setFilter] = useState<number | 0>(0)
   const [form, setForm] = useState({ name: '', dish: params.get('dish') ?? '', rating: 0, body: '' })
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -82,11 +73,6 @@ export function ReviewsPage() {
     const review: Review = { name: form.name.trim(), avatar: Math.floor(Math.random() * 6), rating: form.rating, date: new Date().toISOString().slice(0, 10), dish: form.dish, body: form.body.trim() }
     const next = [review, ...mine]
     setMine(next)
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next))
-    } catch {
-      /* storage unavailable */
-    }
     const order = params.get('order')
     if (order) markReviewed(order)
     setForm({ name: '', dish: '', rating: 0, body: '' })
