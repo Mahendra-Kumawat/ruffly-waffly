@@ -1,5 +1,5 @@
-import { Clock, Star } from 'lucide-react'
-import { motion, useSpring } from 'motion/react'
+import { Star } from 'lucide-react'
+import { m, useSpring } from 'motion/react'
 import { useId, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 
 import { AVATARS, PHOTOS, type PhotoKey } from '../data'
@@ -11,7 +11,7 @@ import { cx, useReducedMotion } from '../lib/hooks'
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cx('inline-flex items-center gap-2 text-white sm:gap-3', className)}>
-      <img src="/logo/thesweetstory_logo.webp" alt="" aria-hidden className="size-14 shrink-0 rounded-full object-contain sm:size-[68px]" />
+      <img src="/logo/thesweetstory_logo.webp" alt="" aria-hidden width={68} height={68} decoding="async" className="size-14 shrink-0 rounded-full object-contain sm:size-[68px]" />
       <span className="flex min-w-0 flex-col gap-1">
         <span className="whitespace-nowrap text-[20px] leading-none font-bold tracking-[-0.06em] sm:text-[24px]">
           <span className="text-candy">The</span>
@@ -33,7 +33,7 @@ export function Tilt3D({ children, className, maxTilt = 6 }: { children: ReactNo
     rotateY.set(0)
   }
   const tilt = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || event.pointerType === 'touch') return
+    if (event.pointerType === 'touch') return
     const bounds = event.currentTarget.getBoundingClientRect()
     if (!bounds.width || !bounds.height) return
     const x = (event.clientX - bounds.left) / bounds.width - 0.5
@@ -43,61 +43,62 @@ export function Tilt3D({ children, className, maxTilt = 6 }: { children: ReactNo
   }
 
   return (
-    <motion.div
-      onPointerMove={tilt}
-      onPointerLeave={reset}
-      onPointerCancel={reset}
-      style={{ rotateX, rotateY, transformPerspective: 900, transformStyle: 'preserve-3d' }}
-      className={cx('will-change-transform', className)}
+    <m.div
+      onPointerMove={reduceMotion ? undefined : tilt}
+      onPointerLeave={reduceMotion ? undefined : reset}
+      onPointerCancel={reduceMotion ? undefined : reset}
+      style={reduceMotion ? undefined : { rotateX, rotateY, transformPerspective: 900, transformStyle: 'preserve-3d' }}
+      className={cx(!reduceMotion && 'hover:will-change-transform', className)}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }
+
 // ---------------------------------------------------------------------------
 // Photo: every image goes through PHOTOS in data.ts
 
-export function Photo({ name, className, alt, eager }: { name: PhotoKey; className?: string; alt?: string; eager?: boolean }) {
+export function Photo({
+  name,
+  className,
+  alt,
+  eager,
+  fetchPriority,
+}: {
+  name: PhotoKey
+  className?: string
+  alt?: string
+  eager?: boolean
+  fetchPriority?: 'high' | 'low' | 'auto'
+}) {
   const p = PHOTOS[name]
-  return <img src={p.src} alt={alt ?? p.alt} className={cx('select-none object-contain', className)} draggable={false} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  return (
+    <img
+      src={p.src}
+      alt={alt ?? p.alt}
+      width={p.width}
+      height={p.height}
+      className={cx('select-none object-contain', className)}
+      draggable={false}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={fetchPriority}
+    />
+  )
 }
 
 export function AvatarStack({ count = 4, className }: { count?: number; className?: string }) {
   return (
     <div className={cx('flex', className)}>
       {AVATARS.slice(0, count).map((src, i) => (
-        <img key={src} src={src} alt="" className="round -ml-2.5 size-11 rounded-full border-2 border-berry first:ml-0" style={{ zIndex: count - i }} />
+        <img key={src} src={src} alt="" width={44} height={44} decoding="async" className="round -ml-2.5 size-11 rounded-full border-2 border-berry first:ml-0" style={{ zIndex: count - i }} />
       ))}
     </div>
   )
 }
 
 export function Avatar({ index, className }: { index: number; className?: string }) {
-  return <img src={AVATARS[index % AVATARS.length]} alt="" className={cx('round size-11 rounded-full', className)} />
-}
-
-// ---------------------------------------------------------------------------
-// Badge
-
-export type BadgeTone = 'candy' | 'rose' | 'blush' | 'coral' | 'neutral' | 'berry'
-
-export function Badge({ tone = 'candy', children, className }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cx(
-        'inline-flex h-6 items-center gap-1 rounded-[8px] px-2 text-[12px] font-semibold leading-none whitespace-nowrap',
-        tone === 'candy' && 'bg-candy text-ink',
-        tone === 'rose' && 'bg-rose text-white',
-        tone === 'blush' && 'bg-blush-soft text-berry',
-        tone === 'coral' && 'bg-coral-ink text-white',
-        tone === 'neutral' && 'bg-card text-muted',
-        tone === 'berry' && 'bg-white/12 text-white',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
+  return <img src={AVATARS[index % AVATARS.length]} alt="" width={44} height={44} loading="lazy" decoding="async" className={cx('round size-11 rounded-full', className)} />
 }
 
 // ---------------------------------------------------------------------------
@@ -109,6 +110,18 @@ export function Stars({ value, size = 14, showValue = true, className }: { value
       <span className="inline-flex" role="img" aria-label={`Rated ${value} out of 5`}>
         {[0, 1, 2, 3, 4].map((i) => {
           const fill = Math.max(0, Math.min(1, value - i))
+          if (fill === 0 || fill === 1) {
+            return (
+              <Star
+                key={i}
+                className={fill === 1 ? 'text-candy' : 'text-line-strong'}
+                style={{ width: size, height: size }}
+                fill="currentColor"
+                strokeWidth={0}
+                aria-hidden
+              />
+            )
+          }
           return (
             <span key={i} className="relative" style={{ width: size, height: size }}>
               <Star className="absolute inset-0 text-line-strong" style={{ width: size, height: size }} fill="currentColor" strokeWidth={0} aria-hidden />
@@ -124,22 +137,13 @@ export function Stars({ value, size = 14, showValue = true, className }: { value
   )
 }
 
-export function RatingPill({ value, className }: { value: number; className?: string }) {
-  return (
-    <span className={cx('inline-flex items-center gap-1 text-[14px] font-medium', className)}>
-      <Star className="size-4 text-candy" fill="currentColor" strokeWidth={0} aria-hidden />
-      <span className="sr-only">Rated </span>
-      {value.toFixed(1)}
-    </span>
-  )
-}
-
 /** A 1 to 5 star picker built on radio inputs, so arrows and Space work. */
+const RATING_LABELS = ['', 'Not for me', 'Could be better', 'Good', 'Really good', 'Loved it']
+
 export function StarInput({ value, onChange, error, name = 'rating', disabled }: { value: number; onChange: (v: number) => void; error?: string; name?: string; disabled?: boolean }) {
   const id = useId()
   const [hovered, setHovered] = useState(0)
   const preview = hovered || value
-  const ratingLabels = ['', 'Not for me', 'Could be better', 'Good', 'Really good', 'Loved it']
   return (
     <fieldset aria-describedby={error ? `${id}-err` : undefined} aria-invalid={error ? true : undefined} disabled={disabled}>
       <legend className="mb-2 text-[14px] font-medium">How was your treat?</legend>
@@ -156,35 +160,17 @@ export function StarInput({ value, onChange, error, name = 'rating', disabled }:
             <span className="round flex size-11 items-center justify-center rounded-full transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-rose group-hover:bg-card peer-disabled:cursor-not-allowed peer-disabled:opacity-50">
               <Star className={cx('size-7 transition-[color,transform] group-hover:scale-110', n <= preview ? 'text-candy' : 'text-line-strong')} fill="currentColor" strokeWidth={0} aria-hidden />
             </span>
-            <span className="sr-only">{n} star{n > 1 ? 's' : ''} — {ratingLabels[n]}</span>
+            <span className="sr-only">{n} star{n > 1 ? 's' : ''} — {RATING_LABELS[n]}</span>
           </label>
         ))}
       </div>
-      <p className="mt-1 min-h-5 text-[13px] text-muted">{preview ? `${preview} star${preview === 1 ? '' : 's'} · ${ratingLabels[preview]}` : 'Select a star rating to get started.'}</p>
+      <p className="mt-1 min-h-5 text-[13px] text-muted">{preview ? `${preview} star${preview === 1 ? '' : 's'} · ${RATING_LABELS[preview]}` : 'Select a star rating to get started.'}</p>
       {error && (
         <p id={`${id}-err`} className="mt-1.5 text-[13px] text-coral-ink">
           {error}
         </p>
       )}
     </fieldset>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Meta row: "18 min | 450 kcal"
-
-export function DishMeta({ minutes, calories, className }: { minutes: number; calories?: number; className?: string }) {
-  return (
-    <span className={cx('inline-flex items-center gap-1.5 text-[13px] text-muted', className)}>
-      <Clock className="size-3.5" aria-hidden />
-      {minutes} min
-      {calories !== undefined && (
-        <>
-          <span aria-hidden>|</span>
-          <span className="sr-only">,</span> {calories} kcal
-        </>
-      )}
-    </span>
   )
 }
 
@@ -196,14 +182,12 @@ export function Chip({
   onClick,
   children,
   icon,
-  force,
   disabled,
 }: {
   selected?: boolean
   onClick?: () => void
   children: ReactNode
   icon?: ReactNode
-  force?: string
   disabled?: boolean
 }) {
   return (
@@ -211,11 +195,10 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      data-force={force}
       disabled={disabled}
       className={cx(
-        'round inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-medium transition-colors duration-[var(--duration-fast)] prs:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none',
-        selected ? 'border-berry bg-berry text-white' : 'border-line-strong bg-white text-ink hov:border-berry hov:bg-blush-soft',
+        'round inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-medium transition-colors duration-[var(--duration-fast)] active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none',
+        selected ? 'border-berry bg-berry text-white' : 'border-line-strong bg-white text-ink hover:border-berry hover:bg-blush-soft',
       )}
     >
       {icon}
@@ -282,7 +265,7 @@ export function EmptyState({ icon, title, body, action, tone = 'card' }: { icon?
 
 export function Reveal({ children, delay = 0, className, y = 18 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -290,6 +273,6 @@ export function Reveal({ children, delay = 0, className, y = 18 }: { children: R
       transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

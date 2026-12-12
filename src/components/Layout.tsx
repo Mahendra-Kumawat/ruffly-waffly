@@ -10,6 +10,8 @@ import { Logo } from './Display'
 import { Input } from './Form'
 import { Drawer } from './Overlay'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 // ---------------------------------------------------------------------------
 // Nav
 
@@ -20,7 +22,10 @@ export function Nav() {
 
   useEffect(() => setMenuOpen(false), [location.pathname])
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12)
+    const on = () => {
+      const next = window.scrollY > 12
+      setScrolled((prev) => (prev === next ? prev : next))
+    }
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
@@ -208,7 +213,7 @@ export function Footer() {
       </div>
       <div className="container-page flex flex-col gap-2 border-t border-white/10 py-6 text-[13px] text-on-berry-muted sm:flex-row sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {SITE.name}. Demo storefront: no payments are taken.
+          © {CURRENT_YEAR} {SITE.name}. Demo storefront: no payments are taken.
         </p>
         <p>
           {SITE.hours[0].days} {SITE.hours[0].time}

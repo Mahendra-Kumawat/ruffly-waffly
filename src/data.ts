@@ -9,96 +9,145 @@ export const SITE = {
 // ---------------------------------------------------------------------------
 // Photos. Every dish, card and hero picks its image by key from here.
 
-const photo = (name: string, alt: string) => ({
+const photo = (name: string, alt: string, width: number, height: number) => ({
   src: `/images/photos/${name}.webp`,
   alt,
+  width,
+  height,
 });
-const uploadedPhoto = (name: string, alt: string) => ({
-  src: `/image/${name}.webp`,
+const customPhoto = (src: string, alt: string, width: number, height: number) => ({
+  src,
   alt,
+  width,
+  height,
 });
 
 export const PHOTOS = {
   waffleStack: photo(
     "waffle-stack",
     "Stack of golden Belgian waffles with cream, strawberries and blueberries",
+    599,
+    871,
   ),
   waffleBoard: photo(
     "waffle-stack",
     "Stack of golden waffles topped with fruit and cream",
+    599,
+    871,
   ),
   classicWaffle: photo(
     "waffle-stack",
     "Classic Belgian waffle topped with fruit and cream",
+    599,
+    871,
   ),
-  strawberryWaffle: photo("waffle-stack", "Waffle topped with fruit and cream"),
-  redVelvetWaffle: uploadedPhoto(
+  strawberryWaffle: photo(
+    "waffle-stack",
+    "Waffle topped with fruit and cream",
+    599,
+    871,
+  ),
+  redVelvetWaffle: photo(
     "red_velvet_waffle",
     "Red velvet waffles filled with cream cheese frosting",
+    736,
+    659,
   ),
   caramelDrizzledWaffles: photo(
     "lots_biscoff_waffle",
     "Waffle topped with biscuit spread and caramel drizzle",
+    2576,
+    1717,
   ),
-  darkAndWhiteFantasyWaffle: uploadedPhoto(
+  darkAndWhiteFantasyWaffle: photo(
     "dark_and_white_fantecy",
     "Dark chocolate waffles layered with white cream",
+    2720,
+    2080,
   ),
-  nakedNutellaWaffle: uploadedPhoto(
+  nakedNutellaWaffle: photo(
     "naked_nutella_waffle",
     "Waffle filled with Nutella",
+    1080,
+    1080,
   ),
-  biscoffMiniPancakes: uploadedPhoto(
+  biscoffMiniPancakes: photo(
     "biscoff_mini_pancakes",
     "Mini pancakes drizzled with Biscoff spread",
+    1200,
+    900,
   ),
   biscoffCone: photo(
     "lots_biscoff_waffle",
     "Biscoff waffle topped with biscuit spread",
+    2576,
+    1717,
   ),
-  miniPancakes: uploadedPhoto(
+  miniPancakes: photo(
     "biscoff_mini_pancakes",
     "Mini pancakes drizzled with Biscoff spread",
+    1200,
+    900,
   ),
-  miniMapleClassic: uploadedPhoto(
+  miniMapleClassic: photo(
     "biscoff_mini_pancakes",
     "Mini pancakes served with syrup",
+    1200,
+    900,
   ),
-  miniNutellaLuxe: uploadedPhoto(
+  miniNutellaLuxe: photo(
     "naked_nutella_waffle",
     "Waffle filled with Nutella",
+    1080,
+    1080,
   ),
-  miniMangoBliss: uploadedPhoto(
+  miniMangoBliss: photo(
     "biscoff_mini_pancakes",
     "Mini pancakes with toppings",
+    1200,
+    900,
   ),
-  miniOreoDream: uploadedPhoto(
+  miniOreoDream: photo(
     "biscoff_mini_pancakes",
     "Mini pancakes with toppings",
+    1200,
+    900,
   ),
-  miniRedVelvetRoyale: uploadedPhoto(
+  miniRedVelvetRoyale: photo(
     "red_velvet_waffle",
     "Red velvet waffles filled with cream cheese frosting",
+    736,
+    659,
   ),
-  miniRoyalPancake: uploadedPhoto(
+  miniRoyalPancake: photo(
     "biscoff_mini_pancakes",
     "Mini pancakes with toppings",
+    1200,
+    900,
   ),
   miniAlmondPraline: photo(
     "khunafa_waffle",
     "Waffle with pistachio and kunafa",
+    2160,
+    2576,
   ),
-  caramelShake: uploadedPhoto(
-    "milkshake_transparent",
+  caramelShake: customPhoto(
+    "/image/milkshake_transparent.webp",
     "Milkshake topped with whipped cream",
+    1717,
+    2576,
   ),
-  heroMilkshake: uploadedPhoto(
-    "straberry_shake",
+  heroMilkshake: customPhoto(
+    "/shakes/straberry_shake.webp",
     "Strawberry thick shake",
+    736,
+    736,
   ),
-  mapleLatte: uploadedPhoto(
-    "milkshake_transparent",
+  mapleLatte: customPhoto(
+    "/image/milkshake_transparent.webp",
     "Milkshake topped with whipped cream",
+    1717,
+    2576,
   ),
 } as const;
 
@@ -379,7 +428,8 @@ export const MENU: Dish[] = [
   },
 ];
 
-export const bySlug = (slug: string) => MENU.find((d) => d.slug === slug);
+const MENU_BY_SLUG = new Map(MENU.map((d) => [d.slug, d]));
+export const bySlug = (slug: string) => MENU_BY_SLUG.get(slug);
 
 // ---------------------------------------------------------------------------
 // Home page
@@ -394,12 +444,6 @@ export const HERO = {
   customers: "1,200+ happy brunch fans",
   rating: 4.9,
 };
-
-export interface Deal {
-  slug: string;
-  off: number; // percent off the dish's base price
-}
-
 
 export const STATS = [
   { value: String(MENU.length), label: "menu favourites" },

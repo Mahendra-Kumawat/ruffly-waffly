@@ -44,16 +44,20 @@ const CATEGORY_OPTIONS = [
   { id: "shakes", title: "Shakes" },
   ...COMING_SOON_CATEGORIES,
 ];
-const CATEGORY_IMAGES: Record<string, { src: string; alt: string }> = {
-  waffles: { src: "/category/waffle_category.webp", alt: "Waffle category" },
-  pancakes: { src: "/category/pancake_category.webp", alt: "Pancake category" },
+const CATEGORY_IMAGES: Record<string, { src: string; alt: string; width: number; height: number }> = {
+  waffles: { src: "/category/waffle_category.webp", alt: "Waffle category", width: 536, height: 536 },
+  pancakes: { src: "/category/pancake_category.webp", alt: "Pancake category", width: 2600, height: 2600 },
   shakes: {
-    src: "/image/straberry_shake.webp",
+    src: "/shakes/straberry_shake.webp",
     alt: "Strawberry thick shake",
+    width: 736,
+    height: 736,
   },
   cheesecakes: {
     src: "/category/chesecake_category.webp",
     alt: "Cheesecake category",
+    width: 4096,
+    height: 4096,
   },
 };
 
@@ -65,6 +69,7 @@ function ProductCard({ product }: { product: Product }) {
           src={product.image}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105 rounded-md"
         />
       </div>
@@ -81,14 +86,13 @@ function ProductCard({ product }: { product: Product }) {
 export function MenuPage() {
   useDocumentTitle("Menu");
   const [params, setParams] = useSearchParams();
-  const selectedCategory =
-    CATEGORY_OPTIONS.find((category) => category.id === params.get("category"))
-      ?.id ?? "all";
+  const matchedCategory = CATEGORY_OPTIONS.find(
+    (category) => category.id === params.get("category"),
+  );
+  const selectedCategory = matchedCategory?.id ?? "all";
   const categoryImage =
     CATEGORY_IMAGES[selectedCategory] ?? CATEGORY_IMAGES.waffles;
-  const selectedCategoryTitle =
-    CATEGORY_OPTIONS.find((category) => category.id === selectedCategory)
-      ?.title ?? "Waffles";
+  const selectedCategoryTitle = matchedCategory?.title ?? "Waffles";
 
   const selectCategory = (
     categoryId: (typeof CATEGORY_OPTIONS)[number]["id"],
@@ -136,6 +140,10 @@ export function MenuPage() {
               key={categoryImage.src}
               src={categoryImage.src}
               alt={categoryImage.alt}
+              width={categoryImage.width}
+              height={categoryImage.height}
+              fetchPriority="high"
+              decoding="async"
               className="aspect-[4/3] w-full object-cover"
             />
             <figcaption className="p-5 text-ink">
@@ -164,8 +172,8 @@ export function MenuPage() {
               className={cx(
                 "round inline-flex min-h-10 items-center rounded-full border px-5 text-[14px] font-medium transition-colors",
                 selectedCategory === category.id
-                  ? "border-candy bg-candy font-semibold text-ink hov:bg-candy-2"
-                  : "border-white/35 text-white hov:bg-white/10",
+                  ? "border-candy bg-candy font-semibold text-ink hover:bg-candy-2"
+                  : "border-white/35 text-white hover:bg-white/10",
               )}
             >
               {category.title}
@@ -198,7 +206,7 @@ export function MenuPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="round inline-flex min-h-10 items-center rounded-full border border-line bg-white px-5 text-[14px] font-medium text-berry transition-colors hov:bg-blush-soft"
+                  className="round inline-flex min-h-10 items-center rounded-full border border-line bg-white px-5 text-[14px] font-medium text-berry transition-colors hover:bg-blush-soft"
                 >
                   {section.title}
                 </a>
@@ -210,7 +218,7 @@ export function MenuPage() {
                   key={section.id}
                   id={section.id}
                   aria-labelledby={`${section.id}-title`}
-                  className="scroll-mt-24"
+                  className="menu-section-lazy scroll-mt-24"
                 >
                   <div className="mb-6 max-w-2xl">
                     <h3
@@ -238,7 +246,7 @@ export function MenuPage() {
           <section
             id="pancakes"
             aria-labelledby="pancakes-title"
-            className="scroll-mt-24"
+            className="menu-section-lazy scroll-mt-24"
           >
             <div className="mb-8 max-w-2xl">
               <h2 id="pancakes-title" className="text-3xl font-bold text-berry">
@@ -261,7 +269,7 @@ export function MenuPage() {
           <section
             id="shakes"
             aria-labelledby="shakes-title"
-            className="scroll-mt-24"
+            className="menu-section-lazy scroll-mt-24"
           >
             <div className="mb-8 max-w-2xl">
               <h2 id="shakes-title" className="text-3xl font-bold text-berry">

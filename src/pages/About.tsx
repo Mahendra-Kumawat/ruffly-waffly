@@ -12,7 +12,7 @@ import { validateContact, type FieldErrors } from '../shared/validation'
 
 const VALUE_ICONS = [Leaf, Flame, HeartHandshake]
 
-export function ContactForm() {
+function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', topic: '', message: '' })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [state, setState] = useState<{ loading?: boolean; error?: string; reference?: string }>({})

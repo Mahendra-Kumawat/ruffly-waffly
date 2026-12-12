@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 
-import { MENU, type Review } from "../data";
+import { bySlug, type Review } from "../data";
 import { cx } from "../lib/hooks";
 import { Avatar, Stars, Tilt3D } from "./Display";
 
@@ -11,7 +11,7 @@ export function ReviewCard({
   review: Review;
   tone?: "card" | "white";
 }) {
-  const dish = MENU.find((d) => d.slug === review.dish);
+  const dish = bySlug(review.dish);
   return (
     <Tilt3D className="h-full" maxTilt={4}>
       <figure

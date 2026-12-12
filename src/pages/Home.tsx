@@ -1,6 +1,6 @@
 import { ArrowRight, Star } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { ButtonLink } from "../components/Button";
@@ -17,6 +17,9 @@ import { HERO, REVIEWS } from "../data";
 import { cx, useDocumentTitle, useReducedMotion } from "../lib/hooks";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const HERO_TITLE_WORDS = HERO.title.split(" ");
+const HERO_TITLE_LINE_1 = HERO_TITLE_WORDS.slice(0, 2).join(" ");
+const HERO_TITLE_LINE_2 = HERO_TITLE_WORDS.slice(2).join(" ");
 let hasShownWelcomeSplash = false;
 
 const HERO_TREATS = [
@@ -37,7 +40,7 @@ const HERO_TREATS = [
   },
 ] as const;
 
-export function Sparkle({ className }: { className?: string }) {
+function Sparkle({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
       <path
@@ -50,11 +53,11 @@ export function Sparkle({ className }: { className?: string }) {
 }
 
 /** Scalloped frame (two columns of three lobes) for the hero picture. */
-export function BlobFrame({
+function BlobFrame({
   children,
   className,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
   return (
@@ -86,7 +89,7 @@ function Hero() {
     <section className="on-dark doodles relative overflow-hidden bg-berry text-white">
       <div className="container-page relative grid items-center gap-y-10 pt-8 pb-20 md:pt-14 lg:min-h-[760px] lg:grid-cols-[1.12fr_1fr_0.62fr] lg:gap-x-6 lg:pt-6 lg:pb-24">
         <div className="relative z-10 text-center lg:text-left">
-          <motion.h1
+          <m.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease }}
@@ -94,19 +97,19 @@ function Hero() {
           >
             <span className="text-candy">{HERO.titleAccent}</span>
             <br />
-            {HERO.title.split(" ").slice(0, 2).join(" ")}
+            {HERO_TITLE_LINE_1}
             <br />
-            {HERO.title.split(" ").slice(2).join(" ")}
-          </motion.h1>
-          <motion.p
+            {HERO_TITLE_LINE_2}
+          </m.h1>
+          <m.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.12, ease }}
             className="mx-auto mt-8 max-w-[470px] text-[16px] leading-[1.75] text-on-berry-muted lg:mx-0"
           >
             {HERO.body}
-          </motion.p>
-          <motion.div
+          </m.p>
+          <m.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.22, ease }}
@@ -125,11 +128,11 @@ function Hero() {
             >
               {HERO.cta}
             </ButtonLink>
-          </motion.div>
+          </m.div>
         </div>
 
         <div className="relative flex flex-col items-center">
-          <motion.figure
+          <m.figure
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
@@ -139,7 +142,7 @@ function Hero() {
             <blockquote className="mt-2 max-w-[300px] text-[15px] leading-snug">
               “{HERO.quote}”
             </blockquote>
-          </motion.figure>
+          </m.figure>
           <Tilt3D className="w-full max-w-[380px]" maxTilt={8}>
             <div className="relative w-full">
               <div
@@ -153,6 +156,7 @@ function Hero() {
                 <Photo
                   name={treat.photo}
                   eager
+                  fetchPriority="high"
                   alt={treat.alt}
                   className="relative w-full drop-shadow-[0_40px_40px_rgb(0_0_0/0.45)] motion-safe:animate-float"
                 />
@@ -185,7 +189,7 @@ function Hero() {
         </div>
 
         <div className="relative hidden flex-col items-start gap-6 lg:flex">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.25, ease }}
@@ -195,20 +199,20 @@ function Hero() {
               <div className="relative size-full bg-[linear-gradient(160deg,#ffc7e3,#ff7eb6)]">
                 <Photo
                   name="biscoffCone"
-                  eager
+                  fetchPriority="low"
                   className="absolute top-[18%] left-[-14%] w-[128%] -rotate-[12deg]"
                   alt="Biscoff waffle cone"
                 />
                 <Photo
                   name="miniPancakes"
-                  eager
+                  fetchPriority="low"
                   className="absolute bottom-[2%] left-[38%] w-[46%] rotate-[8deg]"
                   alt=""
                 />
               </div>
             </BlobFrame>
-          </motion.div>
-          <motion.div
+          </m.div>
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
@@ -220,7 +224,7 @@ function Hero() {
               <Stars value={5} showValue={false} size={16} />
               <span className="text-[15px] font-medium">{HERO.rating}</span>
             </span>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>
@@ -233,24 +237,32 @@ const MENU_CATEGORIES = [
     title: "Waffles",
     description: "Classic, chocolate, and red velvet waffle sandwiches.",
     image: "/category/waffle_category.webp",
+    width: 536,
+    height: 536,
   },
   {
     id: "pancakes",
     title: "Pancakes",
     description: "A new stack of pancake favorites is coming soon.",
     image: "/category/pancake_category.webp",
+    width: 2600,
+    height: 2600,
   },
   {
     id: "shakes",
     title: "Shakes",
     description: "Cool, creamy shakes are coming soon.",
-    image: "/image/straberry_shake.webp",
+    image: "/shakes/straberry_shake.webp",
+    width: 736,
+    height: 736,
   },
   {
     id: "cheesecakes",
     title: "Cheesecakes",
     description: "Rich cheesecake treats are coming soon.",
     image: "/category/chesecake_category.webp",
+    width: 4096,
+    height: 4096,
   },
 ];
 
@@ -271,11 +283,13 @@ function Categories() {
             <Reveal key={category.id} delay={i * 0.06}>
               <Link
                 to={`/menu?category=${category.id}`}
-                className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hov:-translate-y-1 hov:shadow-[var(--shadow-float)]"
+                className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:-translate-y-1 hover:shadow-[var(--shadow-float)]"
               >
                 <img
                   src={category.image}
                   alt=""
+                  width={category.width}
+                  height={category.height}
                   loading="lazy"
                   decoding="async"
                   className="w-full aspect-square object-center object-contain transition duration-500 group-hover:scale-105"
@@ -373,7 +387,7 @@ export function Home() {
     <>
       <AnimatePresence>
         {showSplash && (
-          <motion.div
+          <m.div
             role="status"
             aria-live="polite"
             className="fixed inset-0 z-[100] grid place-items-center bg-berry px-6 text-center text-white"
@@ -382,7 +396,7 @@ export function Home() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease }}
           >
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 18, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.65, delay: 0.1, ease }}
@@ -390,19 +404,19 @@ export function Home() {
               <p className="text-3xl md:text-5xl font-semibold tracking-[0.2em] text-on-berry-muted uppercase">
                 Welcome to
               </p>
-              <h1 className="mt-3 text-5xl md:text-7xl font-bold tracking-tight sm:text-7xl">
+              <p className="mt-3 text-5xl md:text-7xl font-bold tracking-tight sm:text-7xl">
                 <span className="text-candy">The</span>
                 <span className="italic">SweetStory</span>
-              </h1>
-              <motion.div
+              </p>
+              <m.div
                 aria-hidden="true"
                 className="mx-auto mt-7 size-2 rounded-full bg-candy"
                 initial={{ scale: 0 }}
                 animate={{ scale: [0, 1.35, 1] }}
                 transition={{ duration: 0.65, delay: 0.35, ease }}
               />
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
       <Hero />

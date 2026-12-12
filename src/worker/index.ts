@@ -18,6 +18,8 @@ type Env = { ASSETS: Fetcher }
 
 const app = new Hono<{ Bindings: Env }>()
 
+const MENU_SUMMARY = MENU.map((d) => ({ slug: d.slug, name: d.name, category: d.category, price: d.price, listPrice: d.price }))
+
 const reference = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
 
 async function readBody(req: Request): Promise<Record<string, unknown> | null> {
@@ -34,12 +36,7 @@ const badJson = () => Response.json({ error: 'Send a JSON object.' }, { status: 
 
 app.get('/api/health', (c) => c.json({ ok: true }))
 
-app.get('/api/menu', (c) =>
-  c.json({
-    categories: CATEGORIES,
-    dishes: MENU.map((d) => ({ slug: d.slug, name: d.name, category: d.category, price: d.price, listPrice: d.price })),
-  }),
-)
+app.get('/api/menu', (c) => c.json({ categories: CATEGORIES, dishes: MENU_SUMMARY }))
 
 // Demo checkout: validates the order, prices it here (never trusting the
 // browser's totals) and returns a reference.

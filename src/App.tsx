@@ -1,17 +1,16 @@
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect } from "react";
+import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 
 import { Footer, Nav } from "./components/Layout";
-import { ToastProvider } from "./components/Overlay";
-import { StoreProvider } from "./lib/store";
-import { About } from "./pages/About";
 import { Home } from "./pages/Home";
-import { LocationPage } from "./pages/Location";
-import { MenuPage } from "./pages/Menu";
-import { NotFound } from "./pages/NotFound";
-import { OurStoryPage } from "./pages/OurStory";
-import { ReviewsPage } from "./pages/Reviews";
+
+const MenuPage = lazy(() => import("./pages/Menu").then((m) => ({ default: m.MenuPage })));
+const ReviewsPage = lazy(() => import("./pages/Reviews").then((m) => ({ default: m.ReviewsPage })));
+const About = lazy(() => import("./pages/About").then((m) => ({ default: m.About })));
+const OurStoryPage = lazy(() => import("./pages/OurStory").then((m) => ({ default: m.OurStoryPage })));
+const LocationPage = lazy(() => import("./pages/Location").then((m) => ({ default: m.LocationPage })));
+const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -19,8 +18,8 @@ function ScrollToTop() {
     if (hash) {
       const el = document.getElementById(hash.slice(1));
       if (el) {
-        window.setTimeout(() => el.scrollIntoView(), 60);
-        return;
+        const timer = window.setTimeout(() => el.scrollIntoView(), 60);
+        return () => window.clearTimeout(timer);
       }
     }
     window.scrollTo({ top: 0 });
@@ -28,46 +27,29 @@ function ScrollToTop() {
   return null;
 }
 
-function Pages() {
-  const location = useLocation();
-  return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.main
-        id="main"
-        key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="min-h-[70vh]"
-      >
-        <Routes location={location}>
-          <Route index element={<Home />} />
-          <Route path="menu" element={<MenuPage />} />
-          <Route path="reviews" element={<ReviewsPage />} />
-          <Route path="about" element={<About />} />
-          <Route path="our-story" element={<OurStoryPage />} />
-          <Route path="location" element={<LocationPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </motion.main>
-    </AnimatePresence>
-  );
-}
-
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <StoreProvider>
-          <ToastProvider>
-            <ScrollToTop />
-            <Nav />
-            <Pages />
-            <Footer />
-          </ToastProvider>
-        </StoreProvider>
-      </BrowserRouter>
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ScrollToTop />
+          <Nav />
+          <main id="main" className="min-h-[70vh]">
+            <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+              <Routes>
+                <Route index element={<Home />} />
+                <Route path="menu" element={<MenuPage />} />
+                <Route path="reviews" element={<ReviewsPage />} />
+                <Route path="about" element={<About />} />
+                <Route path="our-story" element={<OurStoryPage />} />
+                <Route path="location" element={<LocationPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <Footer />
+        </BrowserRouter>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
