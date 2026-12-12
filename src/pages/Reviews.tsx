@@ -7,12 +7,10 @@ import { ReviewCard } from '../components/Cards'
 import { Chip, EmptyState, Photo, StarInput, Stars } from '../components/Display'
 import { Field, FormMessage, Input, Select, Textarea } from '../components/Form'
 import { PageHeader } from '../components/Layout'
-import { MENU, REVIEWS, type Review } from '../data'
+import { bySlug, MENU, REVIEWS, type Review } from '../data'
 import { postJson, useDocumentTitle } from '../lib/hooks'
-import { useStore } from '../lib/store'
 import { validateReview, type FieldErrors } from '../shared/validation'
 
-const KEY = 'waffly-reviews'
 const REVIEW_PROMPTS = ['Taste', 'Texture', 'Portion', 'Presentation'] as const
 const REVIEW_LIMIT = 600
 
@@ -22,29 +20,30 @@ const canAddPrompt = (body: string, prompt: string) => {
   return !body.split('\n').some((line) => line.startsWith(starter)) && trimmedBody.length + (trimmedBody ? 1 : 0) + starter.length <= REVIEW_LIMIT
 }
 
-function loadMine(): Review[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]') as Review[]
-  } catch {
-    return []
-  }
-}
-
 export function ReviewsPage() {
   useDocumentTitle('Reviews')
   const [params] = useSearchParams()
-  const { markReviewed } = useStore()
-  const [mine, setMine] = useState<Review[]>(loadMine)
+  const [mine, setMine] = useState<Review[]>([])
   const [filter, setFilter] = useState<number | 0>(0)
   const [form, setForm] = useState({ name: '', dish: params.get('dish') ?? '', rating: 0, body: '' })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [state, setState] = useState<{ loading?: boolean; error?: string; done?: boolean }>({})
 
   const all = useMemo(() => [...mine, ...REVIEWS], [mine])
-  const average = all.reduce((n, r) => n + r.rating, 0) / all.length
-  const counts = [5, 4, 3, 2, 1].map((s) => ({ s, n: all.filter((r) => r.rating === s).length }))
-  const shown = filter ? all.filter((r) => r.rating === filter) : all
-  const selectedDish = MENU.find((dish) => dish.slug === form.dish)
+  const { average, counts } = useMemo(() => {
+    const bucket = [0, 0, 0, 0, 0, 0]
+    let sum = 0
+    for (const r of all) {
+      sum += r.rating
+      if (r.rating >= 1 && r.rating <= 5) bucket[r.rating]++
+    }
+    return {
+      average: sum / all.length,
+      counts: [5, 4, 3, 2, 1].map((s) => ({ s, n: bucket[s] })),
+    }
+  }, [all])
+  const shown = useMemo(() => (filter ? all.filter((r) => r.rating === filter) : all), [all, filter])
+  const selectedDish = bySlug(form.dish)
 
   const clearError = (field: string) => {
     setErrors((current) => {
@@ -80,15 +79,7 @@ export function ReviewsPage() {
       return setState({ error: res.error })
     }
     const review: Review = { name: form.name.trim(), avatar: Math.floor(Math.random() * 6), rating: form.rating, date: new Date().toISOString().slice(0, 10), dish: form.dish, body: form.body.trim() }
-    const next = [review, ...mine]
-    setMine(next)
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next))
-    } catch {
-      /* storage unavailable */
-    }
-    const order = params.get('order')
-    if (order) markReviewed(order)
+    setMine([review, ...mine])
     setForm({ name: '', dish: '', rating: 0, body: '' })
     setFilter(0)
     setState({ done: true })

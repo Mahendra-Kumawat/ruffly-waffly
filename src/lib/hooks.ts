@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(' ')
+  let out = ''
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i]
+    if (p) out = out ? `${out} ${p}` : p
+  }
+  return out
 }
 
 export function useDocumentTitle(title: string) {
@@ -24,7 +29,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     const previous = document.activeElement as HTMLElement | null
     const node = ref.current
     const first = node?.querySelector<HTMLElement>('[data-autofocus]') ?? node?.querySelector<HTMLElement>(FOCUSABLE)
-    window.setTimeout(() => (first ?? node)?.focus(), 30)
+    const focusTimer = window.setTimeout(() => (first ?? node)?.focus(), 30)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
@@ -48,6 +53,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
+      window.clearTimeout(focusTimer)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
       window.setTimeout(() => previous?.focus?.(), 0)
@@ -55,15 +61,17 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
   }, [active, ref])
 }
 
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+const subscribeReducedMotion = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const getReducedMotionSnapshot = () => window.matchMedia(REDUCED_MOTION_QUERY).matches
+const getReducedMotionServerSnapshot = () => false
+
 export function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const on = () => setReduced(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return reduced
+  return useSyncExternalStore(subscribeReducedMotion, getReducedMotionSnapshot, getReducedMotionServerSnapshot)
 }
 
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; error: string; fieldErrors?: Record<string, string> }

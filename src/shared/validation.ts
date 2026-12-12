@@ -11,7 +11,6 @@ const ZIP = /^\d{5}(-\d{4})?$/
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
-const TIPS = [0, 2, 3, 5] as const
 const SLOTS = ['asap', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'] as const
 const PAYMENTS = ['card', 'cash', 'wallet'] as const
 type Payment = (typeof PAYMENTS)[number]
@@ -57,8 +56,6 @@ export function validateOrder(input: Record<string, unknown>): FieldErrors {
   if (method !== 'delivery' && method !== 'pickup') errors.method = 'Choose delivery or pickup.'
   if (method === 'delivery') Object.assign(errors, validateAddress(input))
   if (!SLOTS.includes(str(input.slot) as (typeof SLOTS)[number])) errors.slot = 'Choose a time.'
-  const tip = Number(input.tip ?? 0)
-  if (!TIPS.includes(tip as (typeof TIPS)[number])) errors.tip = 'Choose a tip.'
   if (!PAYMENTS.includes(str(input.payment) as Payment)) errors.payment = 'Choose how you want to pay.'
   const lines = validateLines(input.lines)
   if (lines) errors.lines = lines

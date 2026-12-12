@@ -16,11 +16,7 @@
   font-display: swap;
 }
 
-/* Interaction variants that also respond to data-force, so the style guide can
-   pin a real component in its hover / focus / pressed state. */
-@custom-variant hov (&:hover, &[data-force~='hover']);
-@custom-variant foc (&:focus-visible, &[data-force~='focus']);
-@custom-variant prs (&:active, &[data-force~='pressed']);
+/* Interaction variants */
 
 @theme {
   --font-sans: 'Roboto', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -32,11 +28,10 @@
   --color-rose-2: #db2777; /* rose hover */
   --color-candy: #ffb3d9; /* primary CTA, display accent, discount badges */
   --color-candy-2: #ffc7e3; /* candy hover */
-  --color-candy-soft: #ffe0ef; /* soft pink promo card, notices */
+  --color-candy-soft: #ffe0ef; /* soft pink surfaces, notices */
   --color-blush: #fbcfe8; /* category band */
   --color-blush-soft: #fce7f3; /* chips, selected rows */
-  --color-coral: #e11d48; /* promo card, large display only */
-  --color-coral-ink: #be123c; /* small rose-red text: errors, strike prices on white */
+  --color-coral-ink: #be123c; /* small rose-red text: errors */
 
   /* Neutrals */
   --color-paper: #ffffff;
@@ -50,10 +45,9 @@
   --color-on-berry-muted: #fad4e6; /* body copy on berry, AA */
   --color-scrim: #1e0914;
 
-  --radius-xs: 10px;
   --radius-sm: 14px; /* inputs in dense rows, small tiles */
   --radius-md: 20px; /* dish cards, category tiles */
-  --radius-lg: 28px; /* promo cards, dialogs */
+  --radius-lg: 28px; /* large cards, dialogs */
   --radius-xl: 40px; /* bands */
 
   --shadow-card: 0 1px 2px rgb(36 14 26 / 0.04), 0 10px 30px -14px rgb(36 14 26 / 0.16);
@@ -65,7 +59,6 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 150ms;
   --duration-base: 260ms;
-  --duration-slow: 520ms;
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-spin-slow: spin 14s linear infinite;
@@ -123,14 +116,6 @@
     outline: 3px solid var(--color-rose);
     outline-offset: 2px;
   }
-  [data-force~='focus']:not(input, select, textarea) {
-    outline: 3px solid var(--color-rose);
-    outline-offset: 2px;
-  }
-  .on-dark [data-force~='focus'],
-  .on-dark[data-force~='focus'] {
-    outline-color: var(--color-candy);
-  }
   .on-dark :focus-visible,
   .on-dark:focus-visible {
     outline-color: var(--color-candy);
@@ -168,13 +153,9 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
-  /* A stretched link: the card is one link target, nested buttons sit above it. */
-  .stretched::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
+  .menu-section-lazy {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 420px;
   }
 }
 

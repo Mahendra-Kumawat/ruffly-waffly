@@ -162,7 +162,7 @@ export function OurStoryPage() {
             <p>Thank you for choosing TheSweetStory, supporting our little dream and giving us the opportunity to add sweetness to your day. Whether it's your first visit or your hundredth, we're happy to have you here.</p>
             <p>We can't wait to create more delicious moments with you.</p>
           </div>
-          <p className="mt-7 text-[16px] font-semibold text-white">With Love,<br />Team TheSweetStory <span aria-label="love">❤️</span></p>
+          <p className="mt-7 text-[16px] font-semibold text-white">With Love,<br />Team TheSweetStory <span aria-hidden="true">❤️</span></p>
         </div>
       </section>
 

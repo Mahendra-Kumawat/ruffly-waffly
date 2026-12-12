@@ -10,6 +10,8 @@ import { Logo } from './Display'
 import { Input } from './Form'
 import { Drawer } from './Overlay'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 // ---------------------------------------------------------------------------
 // Nav
 
@@ -20,7 +22,10 @@ export function Nav() {
 
   useEffect(() => setMenuOpen(false), [location.pathname])
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12)
+    const on = () => {
+      const next = window.scrollY > 12
+      setScrolled((prev) => (prev === next ? prev : next))
+    }
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
@@ -79,12 +84,14 @@ export function PageHeader({
   children,
   crumb,
   media,
+  bodyClassName,
 }: {
   title: ReactNode
   body?: ReactNode
   children?: ReactNode
   crumb?: ReactNode
   media?: ReactNode
+  bodyClassName?: string
 }) {
   return (
     <section className="on-dark doodles relative overflow-hidden bg-berry text-white">
@@ -97,7 +104,16 @@ export function PageHeader({
         <div>
           {crumb && <div className="mb-4 text-[14px] text-on-berry-muted">{crumb}</div>}
           <h1 className="max-w-[760px] text-[clamp(2.4rem,1.4rem+3vw,4rem)] leading-[1.04] font-bold">{title}</h1>
-          {body && <p className="mt-4 max-w-[560px] text-[17px] leading-relaxed text-on-berry-muted">{body}</p>}
+          {body && (
+            <p
+              className={cx(
+                "mt-4 max-w-[560px] text-[17px] leading-relaxed text-on-berry-muted",
+                bodyClassName,
+              )}
+            >
+              {body}
+            </p>
+          )}
           {children}
         </div>
         {media && <div className="mx-auto w-full max-w-[460px] lg:max-w-none">{media}</div>}
@@ -197,7 +213,7 @@ export function Footer() {
       </div>
       <div className="container-page flex flex-col gap-2 border-t border-white/10 py-6 text-[13px] text-on-berry-muted sm:flex-row sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {SITE.name}. Demo storefront: no payments are taken.
+          © {CURRENT_YEAR} {SITE.name}. Demo storefront: no payments are taken.
         </p>
         <p>
           {SITE.hours[0].days} {SITE.hours[0].time}
